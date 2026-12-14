@@ -12,10 +12,10 @@ export const postsData = [{
 Filming with members 😍
 `,
   tags: ['k-pop', 'twice'],
-  like: 1400,
-  reply: 7,
-  repost: 32,
-  share: 211,
+  like_count: 1400,
+  reply_count: 7,
+  repost_count: 32,
+  share_count: 211,
 }, {
   id: '@can_mike_-DdaZXiEmfXF',
   url: 'https://www.threads.com/@can_mike_/post/DdaZXiEmfXF',
@@ -40,10 +40,10 @@ Filming with members 😍
 請大家每天記得上去把 100 票投好投滿，每天簽到、看廣告把免費的心形積分賺起來！🩵💙🐳
 讓恩瑟一起送她們登上高雄頒獎典禮的舞台吧✨ `,
   tags: ['k-pop', 'nmixx'],
-  like: 95,
-  reply: 19,
-  repost: 3,
-  share: 7,
+  like_count: 95,
+  reply_count: 19,
+  repost_count: 3,
+  share_count: 7,
 },
 {
   id: '@vulture.s-DdVQCn0k3lN',
@@ -70,10 +70,10 @@ faster-whisper 89.2% → 95.0%。
 
 所以錄音的前置作業一定要注意。`,
   tags: ['tips', 'ai-models'],
-  like: 21,
-  reply: 4,
-  repost: 1,
-  share: 29,
+  like_count: 21,
+  reply_count: 4,
+  repost_count: 1,
+  share_count: 29,
 }, {
   id: '@leileiwu-DeEmqK8o1FF',
   url: 'https://www.threads.com/@leileiwu/post/DeEmqK8o1FF',
@@ -86,10 +86,10 @@ faster-whisper 89.2% → 95.0%。
 由奢入儉難，這讓我接下來在台灣想要找工作變得很被動。
 `,
   tags: ['discussion', 'work', 'life'],
-  like: 12800,
-  reply: 99,
-  repost: 77,
-  share: 249,
+  like_count: 12800,
+  reply_count: 99,
+  repost_count: 77,
+  share_count: 249,
 },
 {
   id: '@ch.lin_0928-DeEr8LGlCug',
@@ -106,10 +106,10 @@ faster-whisper 89.2% → 95.0%。
 回台灣⋯ 滿半年後才給三天😀
 `,
   tags: ['discussion', 'work', 'life'],
-  like: 1000,
-  reply: 2,
-  repost: 0,
-  share: 11,
+  like_count: 1000,
+  reply_count: 2,
+  repost_count: 0,
+  share_count: 11,
 },
 {
   id: '@eerieree-DeEunrfAYJJ',
@@ -122,10 +122,10 @@ faster-whisper 89.2% → 95.0%。
   text: `台灣什麼都好，就是薪資結構、職場環境、勞工權益和資方腦袋還差了好幾截好幾截⋯⋯
 `,
   tags: ['discussion', 'work', 'life'],
-  like: 603,
-  reply: 3,
-  repost: 0,
-  share: 0,
+  like_count: 603,
+  reply_count: 3,
+  repost_count: 0,
+  share_count: 0,
 },
 {
   id: '@zila_summer-DeE7GDpEpzv',
@@ -138,8 +138,8 @@ faster-whisper 89.2% → 95.0%。
   text: `我剛在英國工作時常忘了休假，結果快接近6月時瘋狂收到系統郵件警告我年假累積過多，最後還驚動我老闆來私訊我為什麼都不休假🤣
 `,
   tags: ['discussion', 'work', 'life'],
-  like: 114,
-  reply: 1,
-  repost: 0,
-  share: 0,
+  like_count: 114,
+  reply_count: 1,
+  repost_count: 0,
+  share_count: 0,
 }] as Post[];

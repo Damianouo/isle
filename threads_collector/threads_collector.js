@@ -55,7 +55,9 @@
 
   const $all = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
-  const main = document.querySelector('main,[role="main"]') || document.body;
+  function getMain() {
+    return document.querySelector('main,[role="main"]') || document.body;
+  }
 
   const store = new Map();
   const excludedUrls = new Set();
@@ -67,7 +69,6 @@
 
   let observerQueued = false;
   let sending = false;
-  let observerStarted = false;
 
   /* =========================================================
      URL
@@ -422,6 +423,70 @@
   }
 
   /* =========================================================
+     Metrics
+     ========================================================= */
+  function parseMetricNumber(text) {
+    const raw = String(text || '')
+      .normalize('NFKC')
+      .replace(/,/g, '')
+      .trim();
+
+    const match = raw.match(/(\d+(?:\.\d+)?)\s*(K|M|B|萬|万|千)?/i);
+
+    if (!match) {
+      return 0;
+    }
+
+    const value = Number(match[1]);
+    const unit = (match[2] || '').toLowerCase();
+
+    const multiplier = {
+      k: 1_000,
+      m: 1_000_000,
+      b: 1_000_000_000,
+      千: 1_000,
+      萬: 10_000,
+      万: 10_000,
+    }[unit] || 1;
+
+    return Math.round(value * multiplier);
+  }
+
+  function extractMetric(root, title) {
+    const wanted = title.toLowerCase();
+
+    const icon = Array.from(root.querySelectorAll('svg[role="img"], svg[title]'))
+      .find((svg) => {
+        const svgTitle
+          = svg.getAttribute('title')
+            || svg.querySelector('title')?.textContent
+            || '';
+
+        return svgTitle.trim().toLowerCase() === wanted;
+      });
+
+    if (!icon) {
+      return 0;
+    }
+
+    const button = icon.closest('[role="button"]');
+
+    if (!button) {
+      return 0;
+    }
+
+    return parseMetricNumber(button.innerText);
+  }
+
+  function extractMetrics(root) {
+    return {
+      like_count: extractMetric(root, 'Like'),
+      reply_count: extractMetric(root, 'Reply'),
+      repost_count: extractMetric(root, 'Repost'),
+      share_count: extractMetric(root, 'Share'),
+    };
+  }
+  /* =========================================================
      排除文字
      ========================================================= */
 
@@ -638,6 +703,7 @@
     }
     let p = link;
     let best = null;
+    const main = getMain();
     for (let i = 0; i < 12 && p && p !== main && p !== document.body; i++, p = p.parentElement) {
       const text = (p.innerText || '').trim();
       if (text.length < 8) {
@@ -660,6 +726,8 @@
 
   function getRoots() {
     const roots = new Set();
+    const main = getMain();
+
     $all('a[href]', main)
       .filter((a) => isPostUrl(a.href))
       .forEach((a) => {
@@ -675,7 +743,7 @@
     = /^(?:like|reply|repost|quote|share|translate|follow|following|more|send|copy link|view activity|hide|report|讚|按讚|回覆|回應|轉發|轉貼|引用|分享|翻譯|追蹤|追蹤中|更多|傳送|複製連結|查看動態|檢舉|赞|点赞|回复|转发|引用|分享|翻译|关注|更多)$/i;
 
   const tm
-    = /^(?:\d+\s*(?:s|m|h|d|w|y)|\d+\s*(?:秒|分鐘|分钟|小時|小时|天|日|週|周|個月|个月|年)|just now|now|剛剛|刚刚)$/i;
+    = /^(?:\d+\s*(?:s|mo|m|h|d|w|y)|\d+\s*(?:秒|分鐘|分钟|小時|小时|天|日|週|周|個月|个月|年)|just now|now|剛剛|刚刚)$/i;
 
   const met
     = /^(?:[\d,.]+\s*[KMB萬万千]?)\s*(?:likes?|repl(?:y|ies)|reposts?|quotes?|views?|讚|赞|回覆|回复|轉發|转发|瀏覽|浏览)$/i;
@@ -685,7 +753,7 @@
     const seen = new Set();
     for (const line of String(raw || '').split(/\n+/)) {
       const text = line.replace(/\s+/g, ' ').trim();
-      if (!text || ui.test(text) || tm.test(text) || met.test(text) || seen.has(text)) {
+      if (!text || ui.test(text) || tm.test(text) || met.test(text)) {
         continue;
       }
       seen.add(text);
@@ -732,6 +800,8 @@
     if (!text || text.length < 2) {
       return null;
     }
+    const metrics = extractMetrics(root);
+
     if (shouldExcludePost(text, author || '')) {
       excludedUrls.add(url);
       return {
@@ -744,6 +814,7 @@
       author,
       published_at,
       text,
+      ...metrics,
     };
   }
 
@@ -808,24 +879,21 @@
   });
 
   function startObserver() {
-    if (observerStarted) {
-      return;
-    }
-    try {
-      liveObserver.observe(main, {
-        subtree: true,
-        childList: true,
-        characterData: true,
-      });
-      observerStarted = true;
-    } catch (_) {}
+    stopObserver();
+
+    const main = getMain();
+
+    liveObserver.observe(main, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+    });
   }
 
   function stopObserver() {
     try {
       liveObserver.disconnect();
     } catch (_) {}
-    observerStarted = false;
   }
 
   /* =========================================================
@@ -887,11 +955,12 @@
       .map((item) => {
         const itemUrl = canonicalizeThreadsUrl(item.url);
         return {
-          type: pathOf(itemUrl) === sourcePath ? 'post' : 'reply',
-          url: itemUrl,
           author: item.author || null,
           published_at: item.published_at || null,
           text: item.text,
+          ...item,
+          type: pathOf(itemUrl) === sourcePath ? 'post' : 'reply',
+          url: itemUrl,
         };
       });
     return {

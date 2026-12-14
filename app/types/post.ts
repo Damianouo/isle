@@ -8,8 +8,8 @@ export type Post = {
   published_at: string;
   text: string;
   tags: string[];
-  like: number;
-  reply: number;
-  repost: number;
-  share: number;
+  like_count: number;
+  reply_count: number;
+  repost_count: number;
+  share_count: number;
 };

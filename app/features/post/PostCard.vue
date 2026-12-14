@@ -11,7 +11,7 @@ withDefaults(defineProps<{
 },
 );
 
-const statIcons = { like: 'i-lucide-heart', reply: 'i-lucide-message-circle', repost: 'i-lucide-refresh-ccw', share: 'i-lucide-send-horizontal' };
+const statIcons = { like_count: 'i-lucide-heart', reply_count: 'i-lucide-message-circle', repost_count: 'i-lucide-refresh-ccw', share_count: 'i-lucide-send-horizontal' };
 </script>
 
 <template>
