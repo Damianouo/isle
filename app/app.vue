@@ -149,7 +149,11 @@ const userItems = computed<DropdownMenuItem[][]>(() => [
       <template #header>
         <NuxtLink
           to="/"
-          class="my-5 flex h-12 items-center gap-4 rounded-md p-1 text-4xl font-bold outline-primary/25 focus-visible:outline-3"
+          class="
+            my-5 flex h-12 items-center gap-4 rounded-md p-1 text-4xl font-bold
+            outline-primary/25
+            focus-visible:outline-3
+          "
         >
           <img
             src="assets/images/isle-logo.webp"
@@ -182,7 +186,10 @@ const userItems = computed<DropdownMenuItem[][]>(() => [
             variant="ghost"
             size="xl"
             square
-            class="w-full overflow-hidden p-1.5 data-[state=open]:bg-elevated"
+            class="
+              w-full overflow-hidden p-1.5
+              data-[state=open]:bg-elevated
+            "
             :ui="{
               trailingIcon: 'text-dimmed ms-auto',
             }"
@@ -191,8 +198,19 @@ const userItems = computed<DropdownMenuItem[][]>(() => [
       </template>
     </USidebar>
 
-    <div class="relative flex-1 md:p-2">
-      <header class="sticky top-0 z-50 grid grid-cols-[1fr_auto_1fr] items-center justify-items-start bg-default/95 p-2 backdrop-blur md:hidden">
+    <div
+      class="
+        relative flex-1
+        md:p-2
+      "
+    >
+      <header
+        class="
+          sticky top-0 z-50 grid grid-cols-[1fr_auto_1fr] items-center
+          justify-items-start bg-default/95 p-2 backdrop-blur-sm
+          md:hidden
+        "
+      >
         <UDropdownMenu
           :items="userItems"
           :content="{ align: 'center', collisionPadding: 12 }"
@@ -207,7 +225,11 @@ const userItems = computed<DropdownMenuItem[][]>(() => [
 
         <NuxtLink
           to="/"
-          class="flex h-12 items-center gap-4 rounded-md p-1 text-4xl font-bold outline-primary/25 focus-visible:outline-3"
+          class="
+            flex h-12 items-center gap-4 rounded-md p-1 text-4xl font-bold
+            outline-primary/25
+            focus-visible:outline-3
+          "
         >
           <img
             src="assets/images/isle-logo.webp"
@@ -219,7 +241,11 @@ const userItems = computed<DropdownMenuItem[][]>(() => [
 
       <USeparator class="md:hidden" />
       <UButton
-        class="absolute top-4 left-4 z-9999 hidden md:block lg:-left-4"
+        class="
+          absolute top-4 left-4 z-9999 hidden
+          md:block
+          lg:-left-4
+        "
         icon="i-lucide-panel-left"
         color="neutral"
         variant="subtle"
@@ -227,10 +253,19 @@ const userItems = computed<DropdownMenuItem[][]>(() => [
         @click="open = !open"
       />
 
-      <UMain class="relative grid min-h-[calc(100vh-121px)] grid-rows-[1fr_auto] md:min-h-[calc(100vh-72px)] md:p-3">
+      <UMain
+        class="
+          relative grid min-h-[calc(100vh-121px)] grid-rows-[1fr_auto]
+          md:min-h-[calc(100vh-72px)] md:p-3
+        "
+      >
         <NuxtPage />
         <nav
-          class="sticky inset-x-0 bottom-0 z-50 block h-fit bg-default/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+          class="
+            sticky inset-x-0 bottom-0 z-50 block h-fit bg-default/95
+            pb-[env(safe-area-inset-bottom)] backdrop-blur-sm
+            md:hidden
+          "
         >
           <div class="grid grid-cols-5 gap-1 p-2">
             <template v-for="item in mobileNavigationItem">
@@ -240,7 +275,10 @@ const userItems = computed<DropdownMenuItem[][]>(() => [
                 :icon="item.icon"
                 variant="ghost"
                 color="neutral"
-                class="flex items-center justify-center bg-elevated text-dimmed hover:text-default"
+                class="
+                  flex items-center justify-center bg-elevated text-dimmed
+                  hover:text-default
+                "
                 :ui="{
                   leadingIcon: 'size-7',
                 }"
@@ -254,7 +292,10 @@ const userItems = computed<DropdownMenuItem[][]>(() => [
                 color="neutral"
                 :class="[
                   'flex items-center justify-center',
-                  isActive(item.to) ? 'bg-primary/10 text-primary':'text-dimmed hover:text-default',
+                  isActive(item.to) ? 'bg-primary/10 text-primary':`
+                    text-dimmed
+                    hover:text-default
+                  `,
                 ]"
               >
                 <UIcon

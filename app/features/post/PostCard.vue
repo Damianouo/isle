@@ -17,7 +17,10 @@ const statIcons = { like_count: 'i-lucide-heart', reply_count: 'i-lucide-message
 <template>
   <section
     :class="[
-      'grid grid-cols-[auto_1fr] grid-rows-[auto_1fr] gap-x-4 p-4 md:px-6', variant==='post'?'gap-y-2':'gap-y-1',
+      `
+        grid grid-cols-[auto_1fr] grid-rows-[auto_1fr] gap-x-4 p-4
+        md:px-6
+      `, variant==='post'?`gap-y-2`:`gap-y-1`,
     ]"
   >
     <UAvatar
