@@ -20,6 +20,17 @@ const avatarSrc = computed(() => {
   return avatars[hash % avatars.length];
 });
 
+// 一週內顯示相對時間，更早的顯示日期（今年不顯示年份）
+const WEEK = 7 * 24 * 60 * 60 * 1000;
+const publishedAt = computed(() => new Date(props.post.published_at));
+const isRecent = computed(() => Date.now() - publishedAt.value.getTime() < WEEK);
+const isThisYear = computed(() => publishedAt.value.getFullYear() === new Date().getFullYear());
+// 依使用者時區格式化，只在瀏覽器端算，避免與 SSR 時區不同造成 hydration mismatch
+const fullDateTime = ref<string>();
+onMounted(() => {
+  fullDateTime.value = publishedAt.value.toLocaleString('zh-TW', { dateStyle: 'long', timeStyle: 'short' });
+});
+
 const statIcons = { like_count: 'i-lucide-heart', reply_count: 'i-lucide-message-circle', repost_count: 'i-lucide-refresh-ccw', share_count: 'i-lucide-send-horizontal' };
 </script>
 
@@ -46,7 +57,15 @@ const statIcons = { like_count: 'i-lucide-heart', reply_count: 'i-lucide-message
         size="sm"
         variant="subtle"
       />
-      <span>{{ post.published_at }}</span>
+      <NuxtTime
+        :datetime="post.published_at"
+        locale="zh-TW"
+        :title="fullDateTime"
+        class="text-sm text-muted"
+        v-bind="isRecent
+          ? { relative: true, numeric: 'auto' }
+          : { year: isThisYear ? undefined : 'numeric', month: 'long', day: 'numeric' }"
+      />
       <UButton
         class="relative z-10 ml-auto"
         variant="outline"
@@ -68,11 +87,11 @@ const statIcons = { like_count: 'i-lucide-heart', reply_count: 'i-lucide-message
         <span
           v-for="(value, key) in statIcons"
           :key="key"
-          class="flex items-center gap-1"
+          class="flex items-center gap-1 text-sm"
         >
           <UIcon
             :name="value"
-            class="size-5"
+            class="size-4"
           />
           <span>{{ post[key] }}</span>
         </span>
