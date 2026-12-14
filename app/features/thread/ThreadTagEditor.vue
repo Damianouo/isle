@@ -90,7 +90,7 @@ function add(tag: string | null | undefined) {
       v-model:search-term="searchTerm"
       v-model="selected"
       :items="options"
-      create-item
+      :create-item="{ when: 'always', position: 'top' }"
       icon="i-lucide-tag"
       placeholder="新增標籤"
       aria-label="新增標籤"
