@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import PostCard from '~/features/post/PostCard.vue';
 import KeyPointList from '~/features/thread/KeyPointList.vue';
+import RelatedThreads from '~/features/thread/RelatedThreads.vue';
 import { filterRepliesByTags, groupReplies, REPLY_SORTS, replySortOptions } from '~/features/thread/replySort';
 import ThreadNote from '~/features/thread/ThreadNote.vue';
 import ThreadSummary from '~/features/thread/ThreadSummary.vue';
@@ -188,6 +189,14 @@ const itemClass = (url: string) => [
           沒有符合的回覆
         </p>
       </div>
+
+      <RelatedThreads
+        :thread="thread"
+        class="
+          px-4
+          md:px-6
+        "
+      />
     </div>
   </section>
 </template>
