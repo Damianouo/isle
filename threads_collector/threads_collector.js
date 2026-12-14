@@ -452,39 +452,34 @@
     return Math.round(value * multiplier);
   }
 
-  function extractMetric(root, title) {
-    const wanted = title.toLowerCase();
+  // Threads 的 icon 用 aria-label 標示，介面語言不同 label 也不同；已按讚時 Like 會變 Unlike
+  const METRIC_LABELS = {
+    like_count: ['like', 'unlike', '讚', '收回讚', '赞', '取消赞'],
+    reply_count: ['reply', 'comment', '回覆', '回复', '留言'],
+    repost_count: ['repost', '轉發', '转发', '轉貼'],
+    share_count: ['share', '分享'],
+  };
 
-    const icon = Array.from(root.querySelectorAll('svg[role="img"], svg[title]'))
-      .find((svg) => {
-        const svgTitle
-          = svg.getAttribute('title')
-            || svg.querySelector('title')?.textContent
-            || '';
+  const METRIC_KEYS = Object.keys(METRIC_LABELS);
 
-        return svgTitle.trim().toLowerCase() === wanted;
-      });
-
-    if (!icon) {
-      return 0;
-    }
-
-    const button = icon.closest('[role="button"]');
-
+  // 找不到按鈕回傳 null（未知），按鈕存在但沒數字回傳 0
+  function extractMetric(root, labels) {
+    const icon = $all('svg[aria-label], svg[role="img"]', root).find((svg) => {
+      const label
+        = svg.getAttribute('aria-label') || svg.querySelector('title')?.textContent || '';
+      return labels.includes(label.trim().toLowerCase());
+    });
+    const button = icon?.closest('[role="button"]');
     if (!button) {
-      return 0;
+      return null;
     }
-
     return parseMetricNumber(button.innerText);
   }
 
   function extractMetrics(root) {
-    return {
-      like_count: extractMetric(root, 'Like'),
-      reply_count: extractMetric(root, 'Reply'),
-      repost_count: extractMetric(root, 'Repost'),
-      share_count: extractMetric(root, 'Share'),
-    };
+    return Object.fromEntries(
+      METRIC_KEYS.map((key) => [key, extractMetric(root, METRIC_LABELS[key])]),
+    );
   }
   /* =========================================================
      排除文字
@@ -748,12 +743,15 @@
   const met
     = /^(?:[\d,.]+\s*[KMB萬万千]?)\s*(?:likes?|repl(?:y|ies)|reposts?|quotes?|views?|讚|赞|回覆|回复|轉發|转发|瀏覽|浏览)$/i;
 
+  // 按鈕旁的純數字（例如 "12"、"1.2萬"），避免混進貼文內容
+  const bareNum = /^[\d,.]+\s*[KMB萬万千]?$/i;
+
   function cleanText(raw) {
     const out = [];
     const seen = new Set();
     for (const line of String(raw || '').split(/\n+/)) {
       const text = line.replace(/\s+/g, ' ').trim();
-      if (!text || ui.test(text) || tm.test(text) || met.test(text)) {
+      if (!text || ui.test(text) || tm.test(text) || met.test(text) || bareNum.test(text)) {
         continue;
       }
       seen.add(text);
@@ -845,10 +843,15 @@
         // 永遠保留較完整的文字
         text: item.text.length > prev.text.length ? item.text : prev.text,
       };
+      // metrics 以最新抓到的值為準，抓不到則沿用舊值
+      for (const key of METRIC_KEYS) {
+        next[key] = item[key] ?? prev[key] ?? null;
+      }
       const changed
         = next.author !== prev.author
           || next.published_at !== prev.published_at
-          || next.text !== prev.text;
+          || next.text !== prev.text
+          || METRIC_KEYS.some((key) => next[key] !== prev[key]);
       if (changed) {
         store.set(item.url, next);
         updated++;

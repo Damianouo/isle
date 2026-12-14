@@ -80,11 +80,26 @@ source_urls 只能使用使用者輸入 items 中實際存在的 url。
 如果多個來源共同支持同一個重點，
 應合併成一個 key_point，並列出所有相關 source_urls。
 
+items 中的 like_count、reply_count、repost_count、share_count 是互動數（null 代表未知），
+可作為判斷回覆是否受認同的參考，但不能只因互動數高就列為重點，仍應以內容價值為主。
+
 只保留真正值得日後重新閱讀的內容。
 不需要為了涵蓋所有回覆而建立 key_point。
 
 如果沒有值得額外整理的重點，可以回傳空陣列。
 `;
+
+const METRIC_KEYS = ['like_count', 'reply_count', 'repost_count', 'share_count'] as const;
+
+// 非數字或負數一律視為未知（null）
+function normalizeMetric(value: unknown): number | null {
+  const n = Number(value);
+  return value != null && Number.isFinite(n) && n >= 0 ? Math.round(n) : null;
+}
+
+function pickMetrics(item: any) {
+  return Object.fromEntries(METRIC_KEYS.map((key) => [key, normalizeMetric(item[key])]));
+}
 
 const THREADS_ANALYSIS_SCHEMA = {
   type: 'object',
@@ -239,6 +254,7 @@ export default {
           author: item.author ?? null,
           published_at: item.published_at ?? null,
           text: item.text,
+          ...pickMetrics(item),
         }));
 
         /*
@@ -387,11 +403,15 @@ export default {
         }
 
         /*
-         * 9. 只保存 key_points 真正引用到的 Threads items。
+         * 9. 主貼文一律保存；回覆只保存 key_points 引用到的。
          *
          * 不刪除之前保存、但本次沒有被引用的舊 items。
+         * LLM 若回傳不存在於輸入的 URL 則略過，避免 itemMap 取不到資料。
          */
-        const selectedUrls = [...itemTags.keys()];
+        const postUrl = body.items.find((item: any) => item.type === 'post')?.url;
+        const selectedUrls = [
+          ...new Set([...(postUrl ? [postUrl] : []), ...itemTags.keys()]),
+        ].filter((url) => itemMap.has(url));
 
         if (selectedUrls.length > 0) {
           /*
@@ -434,6 +454,7 @@ export default {
               author: item.author ?? null,
               published_at: item.published_at ?? null,
               text: item.text,
+              ...pickMetrics(item),
               tags: mergedTags,
             };
           });
