@@ -25,6 +25,16 @@ export function useQueryList(key: string) {
   });
 }
 
+// ?key=value ↔ string，空字串時移除
+export function useQueryString(key: string) {
+  const route = useRoute();
+  const write = useQueryWriter();
+  return computed<string>({
+    get: () => toList(route.query[key])[0] ?? '',
+    set: (value) => write(key, value || undefined),
+  });
+}
+
 // ?key=value ↔ 限定選項的 string，不合法時回預設值
 export function useQueryEnum<T extends string>(key: string, options: readonly T[], fallback: T) {
   const route = useRoute();

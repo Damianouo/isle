@@ -48,7 +48,7 @@ const statIcons = { like_count: 'i-lucide-heart', reply_count: 'i-lucide-message
       />
       <span>{{ post.published_at }}</span>
       <UButton
-        class="ml-auto"
+        class="relative z-10 ml-auto"
         variant="outline"
         color="neutral"
         size="sm"

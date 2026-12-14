@@ -1,11 +1,8 @@
 <script setup lang="ts">
 import type { Thread } from '~/types/thread';
-import { useUserThreadData } from './useUserThreadData';
+import ThreadTags from './ThreadTags.vue';
 
-const props = defineProps<{ thread: Thread }>();
-
-const { getEffectiveTags } = useUserThreadData();
-const tags = computed(() => getEffectiveTags(props.thread));
+defineProps<{ thread: Thread }>();
 </script>
 
 <template>
@@ -23,14 +20,6 @@ const tags = computed(() => getEffectiveTags(props.thread));
     <p class="text-toned">
       {{ thread.summary }}
     </p>
-    <div class="flex flex-wrap gap-2">
-      <UBadge
-        v-for="tag in tags"
-        :key="tag"
-        :label="tag"
-        variant="outline"
-        color="neutral"
-      />
-    </div>
+    <ThreadTags :thread="thread" />
   </section>
 </template>
