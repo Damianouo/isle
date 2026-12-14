@@ -1,15 +1,22 @@
 <script setup lang="ts">
 import { avatarImage } from '~/assets/images/avatars';
-import type { Post } from '~/types/post';
+import type { ThreadItem } from '~/types/thread';
 
-withDefaults(defineProps<{
-  post: Post;
+const props = withDefaults(defineProps<{
+  post: ThreadItem;
   variant?: 'post' | 'reply';
 }>(),
 {
   variant: 'post',
 },
 );
+
+// 真實資料沒有頭像，依作者名稱固定挑一張
+const avatars = Object.values(avatarImage);
+const avatarSrc = computed(() => {
+  const hash = [...props.post.author].reduce((acc, ch) => (acc * 31 + ch.charCodeAt(0)) >>> 0, 0);
+  return avatars[hash % avatars.length];
+});
 
 const statIcons = { like_count: 'i-lucide-heart', reply_count: 'i-lucide-message-circle', repost_count: 'i-lucide-refresh-ccw', share_count: 'i-lucide-send-horizontal' };
 </script>
@@ -25,7 +32,7 @@ const statIcons = { like_count: 'i-lucide-heart', reply_count: 'i-lucide-message
   >
     <UAvatar
       :class="variant==='post'?'':'row-span-2'"
-      :src="avatarImage[post.imgSrc as keyof typeof avatarImage]"
+      :src="avatarSrc"
       size="xl"
       loading="lazy"
     />

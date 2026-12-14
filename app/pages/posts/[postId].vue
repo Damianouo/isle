@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { postsData } from '~/constant';
 import PostCard from '~/features/post/PostCard.vue';
+import { useThreads } from '~/features/thread/useThreads';
 
 const route = useRoute();
-const post = postsData.find((post) => post.id === route.params.postId);
-const replies = postsData.filter((p) => p.type === 'reply' && p.sourceUrl === post?.url);
+const { getThread } = useThreads();
+const thread = getThread(String(route.params.postId));
+if (!thread) {
+  throw createError({ statusCode: 404, statusMessage: 'Thread not found' });
+}
 </script>
 
 <template>
@@ -28,13 +31,10 @@ const replies = postsData.filter((p) => p.type === 'reply' && p.sourceUrl === po
         md:border md:py-2
       "
     >
-      <PostCard
-        v-if="post"
-        :post="post"
-      />
+      <PostCard :post="thread.post" />
       <div
-        v-for="reply in replies"
-        :key="reply.id"
+        v-for="reply in thread.replies"
+        :key="reply.url"
         class="not-first:border-t"
       >
         <PostCard

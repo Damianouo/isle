@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { postsData } from '~/constant';
 import PostCard from '~/features/post/PostCard.vue';
+import { useThreads } from '~/features/thread/useThreads';
+
+const { threads } = useThreads();
 </script>
 
 <template>
@@ -25,16 +27,16 @@ import PostCard from '~/features/post/PostCard.vue';
       "
     >
       <NuxtLink
-        v-for="post in postsData"
-        :key="post.id"
-        :to="`posts/${post.id}`"
+        v-for="thread in threads"
+        :key="thread.id"
+        :to="`/posts/${thread.id}`"
         class="
           block
           not-first:border-t
         "
       >
         <PostCard
-          :post="post"
+          :post="thread.post"
         />
       </NuxtLink>
     </div>
