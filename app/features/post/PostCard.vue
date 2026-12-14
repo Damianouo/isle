@@ -5,9 +5,11 @@ import type { ThreadItem } from '~/types/thread';
 const props = withDefaults(defineProps<{
   post: ThreadItem;
   variant?: 'post' | 'reply';
+  isAuthor?: boolean;
 }>(),
 {
   variant: 'post',
+  isAuthor: false,
 },
 );
 
@@ -38,6 +40,12 @@ const statIcons = { like_count: 'i-lucide-heart', reply_count: 'i-lucide-message
     />
     <div class="col-start-2 flex items-center gap-4">
       <span class="font-bold">{{ post.author }}</span>
+      <UBadge
+        v-if="isAuthor"
+        label="作者"
+        size="sm"
+        variant="subtle"
+      />
       <span>{{ post.published_at }}</span>
       <UButton
         class="ml-auto"
