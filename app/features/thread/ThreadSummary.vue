@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { Thread } from '~/types/thread';
-import ThreadTags from './ThreadTags.vue';
 
 defineProps<{ thread: Thread }>();
 </script>
@@ -20,6 +19,5 @@ defineProps<{ thread: Thread }>();
     <p class="text-toned">
       {{ thread.summary }}
     </p>
-    <ThreadTags :thread="thread" />
   </section>
 </template>

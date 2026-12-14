@@ -2,7 +2,9 @@
 import PostCard from '~/features/post/PostCard.vue';
 import KeyPointList from '~/features/thread/KeyPointList.vue';
 import { filterRepliesByTags, groupReplies, REPLY_SORTS, replySortOptions } from '~/features/thread/replySort';
+import ThreadNote from '~/features/thread/ThreadNote.vue';
 import ThreadSummary from '~/features/thread/ThreadSummary.vue';
+import ThreadTagEditor from '~/features/thread/ThreadTagEditor.vue';
 import { urlToId, useThreads } from '~/features/thread/useThreads';
 
 const route = useRoute();
@@ -92,6 +94,18 @@ const itemClass = (url: string) => [
           md:px-6
         "
       />
+
+      <ClientOnly>
+        <div
+          class="
+            flex flex-col gap-6 px-4
+            md:px-6
+          "
+        >
+          <ThreadTagEditor :thread="thread" />
+          <ThreadNote :thread="thread" />
+        </div>
+      </ClientOnly>
 
       <KeyPointList
         v-model="selectedKps"

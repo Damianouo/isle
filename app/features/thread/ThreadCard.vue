@@ -3,6 +3,7 @@ import PostCard from '~/features/post/PostCard.vue';
 import type { Thread } from '~/types/thread';
 import ThreadTags from './ThreadTags.vue';
 import { searchHitLabels, type SearchHit } from './useThreadSearch';
+import { useUserThreadData } from './useUserThreadData';
 
 const props = withDefaults(defineProps<{
   thread: Thread;
@@ -18,6 +19,9 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{ selectTag: [tag: string] }>();
 
 const summaryExpanded = ref(false);
+
+const { getEntry } = useUserThreadData();
+const hasNote = computed(() => !!getEntry(props.thread.url).note.trim());
 
 const hitText = computed(() =>
   props.hits
@@ -64,13 +68,21 @@ const hitText = computed(() =>
         />
       </div>
 
-      <ThreadTags
-        :thread="thread"
-        :selected="selectedTags"
-        clickable
-        class="relative z-10 w-fit"
-        @select="emit('selectTag', $event)"
-      />
+      <div class="flex items-start gap-2">
+        <ThreadTags
+          :thread="thread"
+          :selected="selectedTags"
+          clickable
+          class="relative z-10 w-fit"
+          @select="emit('selectTag', $event)"
+        />
+        <UIcon
+          v-if="hasNote"
+          name="i-lucide-notebook-pen"
+          class="ml-auto size-5 shrink-0 text-muted"
+          aria-label="有筆記"
+        />
+      </div>
 
       <p
         v-if="hits.length"

@@ -1,0 +1,68 @@
+<script setup lang="ts">
+import { useDebounceFn } from '@vueuse/core';
+import type { Thread } from '~/types/thread';
+import { useUserThreadData } from './useUserThreadData';
+
+const props = defineProps<{ thread: Thread }>();
+
+const { getEntry, setNote } = useUserThreadData();
+const stored = computed(() => getEntry(props.thread.url).note);
+
+const draft = ref(stored.value);
+const status = ref<'idle' | 'pending' | 'saved'>('idle');
+
+// localStorage 晚於元件載入時，補上已存的內容
+watch(stored, (value) => {
+  if (status.value !== 'pending') draft.value = value;
+});
+
+function save() {
+  if (draft.value !== stored.value) setNote(props.thread.url, draft.value);
+  status.value = 'saved';
+}
+
+const debouncedSave = useDebounceFn(save, 500);
+
+function onInput(value: string) {
+  draft.value = value;
+  status.value = 'pending';
+  debouncedSave();
+}
+
+// 離開頁面時 debounce 可能還沒觸發
+onBeforeUnmount(() => {
+  if (status.value === 'pending') save();
+});
+</script>
+
+<template>
+  <section class="flex flex-col gap-2">
+    <div class="flex items-center justify-between">
+      <h2 class="text-lg font-bold text-highlighted">
+        筆記
+      </h2>
+      <span
+        class="text-sm text-muted"
+        aria-live="polite"
+      >
+        <template v-if="status === 'pending'">儲存中…</template>
+        <template v-else-if="status === 'saved'">
+          <UIcon
+            name="i-lucide-check"
+            class="size-3.5 align-middle"
+          />
+          已儲存
+        </template>
+      </span>
+    </div>
+    <UTextarea
+      :model-value="draft"
+      placeholder="寫下你的想法…"
+      aria-label="筆記"
+      autoresize
+      :rows="3"
+      class="w-full"
+      @update:model-value="onInput(String($event ?? ''))"
+    />
+  </section>
+</template>
