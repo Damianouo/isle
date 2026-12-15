@@ -92,9 +92,6 @@ function clearFilters() {
 <template>
   <section class="flex flex-col gap-8 pt-10">
     <header class="flex flex-col gap-2">
-      <p class="text-xs font-semibold tracking-[0.2em] text-muted">
-        ISLE · SAVED THREADS
-      </p>
       <h1
         class="
           font-serif text-4xl font-bold text-highlighted
@@ -103,13 +100,16 @@ function clearFilters() {
       >
         收藏的串
       </h1>
-      <p class="text-sm text-muted tabular-nums">
-        {{ threads.length }} 串收藏 · {{ tagRail.length }} 個標籤 · {{ replyCount }} 則回覆
+      <p class="flex gap-4 text-sm text-muted tabular-nums">
+        <span>{{ threads.length }} 串收藏</span>
+        <span>{{ tagRail.length }} 個標籤</span>
+        <span>{{ replyCount }} 則回覆</span>
       </p>
     </header>
 
     <div class="flex flex-col gap-4">
-      <label
+      <div
+        role="search"
         class="
           flex items-center gap-2 rounded-full border bg-default py-2 ps-6 pe-2
           shadow-float transition-shadow
@@ -134,19 +134,15 @@ function clearFilters() {
           aria-label="清除搜尋"
           @click="searchInput = ''"
         />
-        <span
-          aria-hidden="true"
-          class="
-            grid size-11 shrink-0 place-items-center rounded-full bg-primary
-            text-white
-          "
-        >
-          <UIcon
-            name="i-lucide-search"
-            class="size-5"
-          />
-        </span>
-      </label>
+        <!-- 搜尋本來就即時生效，按鈕用來跳過 debounce 立刻套用 -->
+        <UButton
+          icon="i-lucide-search"
+          aria-label="搜尋"
+          class="size-11 shrink-0 justify-center rounded-full"
+          :ui="{ leadingIcon: 'size-5' }"
+          @click="query = searchInput"
+        />
+      </div>
 
       <div class="flex flex-col items-start gap-1">
         <!-- 量到之前先用 max-h-16 近似兩行，避免 SSR 時全部攤開 -->
@@ -169,7 +165,7 @@ function clearFilters() {
             :tabindex="isRailClipped(i) ? -1 : undefined"
             :aria-hidden="isRailClipped(i) || undefined"
             size="sm"
-            class="rounded-full"
+            class="hit-area rounded-full"
             @click="toggleTag(tag)"
           >
             {{ tag }}
@@ -225,10 +221,9 @@ function clearFilters() {
         "
       >
         <ThreadCard
-          v-for="({ thread, hits, replyHitCount }, i) in sortedResults"
+          v-for="{ thread, hits, replyHitCount } in sortedResults"
           :key="thread.id"
           :thread="thread"
-          :index="i + 1"
           :hits="hits"
           :reply-hit-count="replyHitCount"
           :selected-tags="selectedTags"
@@ -256,7 +251,6 @@ function clearFilters() {
           v-if="hasFilter"
           label="清除篩選"
           variant="soft"
-          class="rounded-full"
           @click="clearFilters"
         />
       </div>

@@ -40,6 +40,9 @@
   /* 按鈕 rounded-md = 8px、卡片 rounded-xl = 16px、rounded-3xl = 32px */
   --ui-radius: 0.3333rem;
 
+  /* rausch-500 配白底只有 3.5:1，小字不及格；改用 600（4.9:1） */
+  --ui-primary: var(--ui-color-primary-600);
+
   --ui-bg: #ffffff;
   --ui-bg-muted: #f7f7f7;
   --ui-bg-elevated: #f2f2f2;
@@ -62,6 +65,9 @@
 
 /* Airbnb 沒有深色版：沿用灰階，主色改用較亮的 rausch-400 */
 .dark {
+  /* Nuxt UI 的深色主色在 @layer 內，會被上面未分層的 :root 蓋掉，需重設 */
+  --ui-primary: var(--ui-color-primary-400);
+
   --ui-bg: #121212;
   --ui-bg-muted: #1a1a1a;
   --ui-bg-elevated: #222222;
@@ -113,4 +119,21 @@ button:not(:disabled),
 *::-webkit-scrollbar-corner {
   background: transparent;
 }
+}
+
+/* 觸控裝置把小按鈕的點擊範圍撐到 44px，不影響版面 */
+@utility hit-area {
+  position: relative;
+
+  @media (pointer: coarse) {
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      translate: -50% -50%;
+    }
+  }
 }

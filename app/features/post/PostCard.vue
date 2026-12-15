@@ -17,7 +17,7 @@ withDefaults(defineProps<{
     <span
       :class="[
         'pt-0.5 font-serif text-sm font-bold tabular-nums',
-        isAuthor ? 'text-primary' : 'text-dimmed',
+        isAuthor ? 'text-primary' : 'text-muted',
       ]"
     >
       {{ number }}
@@ -30,7 +30,7 @@ withDefaults(defineProps<{
           v-if="isAuthor"
           label="作者"
           size="sm"
-          variant="subtle"
+          variant="outline"
           class="rounded-full"
         />
         <DisplayTime
@@ -38,7 +38,7 @@ withDefaults(defineProps<{
           class="shrink-0 text-muted"
         />
         <UButton
-          class="ml-auto"
+          class="hit-area ml-auto"
           variant="ghost"
           color="neutral"
           size="xs"

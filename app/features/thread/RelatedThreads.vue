@@ -20,11 +20,15 @@ const related = useRelatedThreads(() => props.thread);
     >
       延伸閱讀
     </h2>
+    <!-- 欄數跟著實際篇數，避免只有一兩篇時留下空欄 -->
     <ul
-      class="
-        grid divide-y
-        md:grid-cols-3 md:divide-x md:divide-y-0
-      "
+      :class="[
+        'grid divide-y',
+        related.length > 1 && 'md:divide-x md:divide-y-0',
+        related.length === 2 && 'md:grid-cols-2',
+        related.length >= 3 && 'md:grid-cols-3',
+        related.length === 1 && 'max-w-2xl',
+      ]"
     >
       <li
         v-for="{ thread: other, sharedTags } in related"

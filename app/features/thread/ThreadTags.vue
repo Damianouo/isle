@@ -37,7 +37,11 @@ function hoverClass(isUser: boolean, isSelected: boolean) {
       :label="tag"
       :variant="isUser ? 'solid' : 'outline'"
       :color="selected.includes(tag) ? 'primary' : 'neutral'"
-      :class="['rounded-full', clickable && ['cursor-pointer transition-colors', hoverClass(isUser, selected.includes(tag))]]"
+      :class="[
+        'rounded-full',
+        clickable && 'hit-area cursor-pointer transition-colors',
+        clickable && hoverClass(isUser, selected.includes(tag)),
+      ]"
       :aria-pressed="clickable ? selected.includes(tag) : undefined"
       @click.stop.prevent="clickable && emit('select', tag)"
     />

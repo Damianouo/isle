@@ -16,12 +16,12 @@ const mainNav = [
 // 尚未實作的頁面先收在「更多」
 const moreItems = [
   [
-    { label: 'New Post', icon: 'i-lucide-square-pen' },
-    { label: 'Messages', icon: 'i-lucide-send-horizontal', to: '/messages' },
-    { label: 'Saved Threads', icon: 'i-lucide-bookmark', to: '/saved-threads' },
+    { label: '發文', icon: 'i-lucide-square-pen' },
+    { label: '訊息', icon: 'i-lucide-send-horizontal', to: '/messages' },
+    { label: '收藏的串', icon: 'i-lucide-bookmark', to: '/saved-threads' },
   ],
   [
-    { label: 'Bug Report', icon: 'i-lucide-inbox', to: '/bug-report' },
+    { label: '回報問題', icon: 'i-lucide-inbox', to: '/bug-report' },
   ],
 ] satisfies DropdownMenuItem[][];
 
@@ -35,15 +35,15 @@ const user = {
 
 const userItems = computed<DropdownMenuItem[][]>(() => [
   [
-    { label: 'Profile', icon: 'i-lucide-user', to: '/profile' },
-    { label: 'Settings', icon: 'i-lucide-settings', to: '/settings' },
+    { label: '個人檔案', icon: 'i-lucide-user', to: '/profile' },
+    { label: '設定', icon: 'i-lucide-settings', to: '/settings' },
   ],
   [
     {
-      label: 'Appearance',
+      label: '外觀',
       icon: 'i-lucide-sun-moon',
       children: (['light', 'dark'] as const).map((mode) => ({
-        label: mode === 'light' ? 'Light' : 'Dark',
+        label: mode === 'light' ? '淺色' : '深色',
         icon: mode === 'light' ? 'i-lucide-sun' : 'i-lucide-moon',
         type: 'checkbox' as const,
         checked: colorMode.value === mode,
@@ -57,7 +57,7 @@ const userItems = computed<DropdownMenuItem[][]>(() => [
     },
   ],
   [
-    { label: 'Log out', icon: 'i-lucide-log-out' },
+    { label: '登出', icon: 'i-lucide-log-out' },
   ],
 ]);
 </script>

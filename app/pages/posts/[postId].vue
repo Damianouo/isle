@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { usePreferredReducedMotion } from '@vueuse/core';
 import { avatarImage } from '~/assets/images/avatars';
 import DisplayTime from '~/features/post/DisplayTime.vue';
 import PostCard from '~/features/post/PostCard.vue';
@@ -47,6 +48,7 @@ const selectedKps = computed({
 const filteredReplies = computed(() => filterRepliesByTags(thread.replies, selectedKps.value));
 const groups = computed(() => groupReplies(filteredReplies.value, sort.value, thread.key_points, selectedKps.value));
 
+const reducedMotion = usePreferredReducedMotion();
 const highlightedUrl = ref<string | null>(null);
 let highlightTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -58,7 +60,7 @@ async function jumpTo(url: string) {
   }
   // 分組模式下同一則可能出現多次，捲到第一個
   const el = document.querySelector(`[data-item-id="${CSS.escape(urlToId(url))}"]`);
-  el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el?.scrollIntoView({ behavior: reducedMotion.value === 'reduce' ? 'auto' : 'smooth', block: 'center' });
 
   highlightedUrl.value = url;
   clearTimeout(highlightTimer);
@@ -133,7 +135,7 @@ function filterByTag(tag: string) {
           variant="outline"
           color="neutral"
           size="sm"
-          class="ml-auto rounded-full"
+          class="ml-auto"
         />
       </div>
     </header>
@@ -216,7 +218,7 @@ function filterByTag(tag: string) {
             :key="reply.url"
             :data-item-id="urlToId(reply.url)"
             :class="[itemClass(reply.url), `
-              -mx-3 rounded-md px-3
+              -mx-3 px-3
               not-last:border-b
             `]"
           >

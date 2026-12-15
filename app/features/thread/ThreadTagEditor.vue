@@ -120,6 +120,7 @@ function add(tag: string | null | undefined) {
             variant="soft"
             color="neutral"
             size="xs"
+            class="rounded-full"
             :aria-label="`還原 AI 標籤 ${tag}`"
             @click="restoreAiTag(thread.url, tag)"
           />

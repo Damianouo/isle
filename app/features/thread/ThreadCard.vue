@@ -9,7 +9,6 @@ import { useUserThreadData } from './useUserThreadData';
 
 const props = withDefaults(defineProps<{
   thread: Thread;
-  index: number;
   hits?: SearchHit[];
   replyHitCount?: number;
   selectedTags?: string[];
@@ -44,9 +43,6 @@ const hitText = computed(() =>
     />
 
     <div class="flex items-baseline gap-3 text-xs text-muted">
-      <span class="font-serif text-sm font-bold text-highlighted tabular-nums">
-        No.{{ String(index).padStart(2, '0') }}
-      </span>
       <span>收藏於 <DisplayTime :datetime="thread.saved_at" /></span>
       <UIcon
         v-if="hasNote"

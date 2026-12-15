@@ -34,7 +34,7 @@ function toggle(tag: string) {
           first:pt-0
         "
       >
-        <span class="pt-1 font-serif text-sm font-bold text-dimmed tabular-nums">
+        <span class="pt-1 font-serif text-sm font-bold text-muted tabular-nums">
           {{ String(i + 1).padStart(2, '0') }}
         </span>
         <div class="flex flex-col items-start gap-2">
@@ -45,7 +45,7 @@ function toggle(tag: string) {
             :aria-pressed="selected.includes(kp.tag)"
             :trailing-icon="selected.includes(kp.tag) ? 'i-lucide-x' : 'i-lucide-filter'"
             size="xs"
-            class="rounded-full"
+            class="hit-area rounded-full"
             @click="toggle(kp.tag)"
           />
           <p class="text-sm/relaxed text-toned">
@@ -64,7 +64,7 @@ function toggle(tag: string) {
               variant="link"
               color="neutral"
               size="xs"
-              class="px-1 font-serif font-bold tabular-nums"
+              class="hit-area px-1 font-serif font-bold tabular-nums"
               @click="emit('jump', url)"
             />
           </div>
