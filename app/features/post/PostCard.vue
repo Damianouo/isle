@@ -16,7 +16,7 @@ withDefaults(defineProps<{
   <section class="grid grid-cols-[2.5rem_1fr] gap-x-3 py-5">
     <span
       :class="[
-        'pt-0.5 font-serif text-sm font-bold tabular-nums',
+        'text-sm font-semibold tabular-nums',
         isAuthor ? 'text-primary' : 'text-muted',
       ]"
     >

@@ -42,45 +42,44 @@ const hitText = computed(() =>
       "
     />
 
-    <div class="flex items-baseline gap-3 text-xs text-muted">
-      <span>收藏於 <DisplayTime :datetime="thread.saved_at" /></span>
-      <UIcon
-        v-if="hasNote"
-        name="i-lucide-notebook-pen"
-        class="ml-auto size-4 self-center"
-        aria-label="有筆記"
+    <!-- 原文與作者是同一層，AI 內容放進淡底區塊，我的資料（標籤、筆記）在最下面 -->
+    <div class="flex flex-col gap-3">
+      <PostQuote
+        :text="thread.post.text"
+        clamp
       />
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+        <span class="font-semibold text-highlighted">@{{ thread.post.author }}</span>
+        <PostStats
+          :post="thread.post"
+          :stats="['like_count', 'reply_count']"
+        />
+      </div>
     </div>
 
-    <PostQuote
-      :text="thread.post.text"
-      clamp
-    />
-
-    <div class="flex flex-col gap-1 text-sm">
+    <div class="flex flex-col gap-1.5 rounded-xl bg-elevated p-4 text-sm">
+      <span class="flex items-center gap-1.5 text-xs text-muted">
+        <UIcon
+          name="i-lucide-sparkles"
+          class="size-3.5"
+        />
+        AI 摘要
+      </span>
       <p
         class="
-          font-bold text-highlighted decoration-primary decoration-2
+          font-semibold text-highlighted decoration-primary decoration-2
           underline-offset-4
           group-hover:underline
         "
       >
         {{ thread.title }}
       </p>
-      <p class="line-clamp-2 text-muted">
+      <p class="line-clamp-2 text-toned">
         {{ thread.summary }}
       </p>
     </div>
 
     <div class="mt-auto flex flex-col gap-3">
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-        <span class="font-semibold">@{{ thread.post.author }}</span>
-        <PostStats
-          :post="thread.post"
-          :stats="['like_count', 'reply_count']"
-        />
-      </div>
-
       <ThreadTags
         :thread="thread"
         :selected="selectedTags"
@@ -89,16 +88,34 @@ const hitText = computed(() =>
         @select="emit('selectTag', $event)"
       />
 
-      <p
-        v-if="hits.length"
-        class="text-xs text-muted"
+      <div
+        class="
+          flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-xs
+          text-muted
+        "
       >
-        <UIcon
-          name="i-lucide-search"
-          class="size-3 align-middle"
-        />
-        命中於：{{ hitText }}
-      </p>
+        <span>收藏於 <DisplayTime :datetime="thread.saved_at" /></span>
+        <span
+          v-if="hasNote"
+          class="flex items-center gap-1"
+        >
+          <UIcon
+            name="i-lucide-notebook-pen"
+            class="size-3.5"
+          />
+          有筆記
+        </span>
+        <span
+          v-if="hits.length"
+          class="flex items-center gap-1"
+        >
+          <UIcon
+            name="i-lucide-search"
+            class="size-3.5"
+          />
+          命中於：{{ hitText }}
+        </span>
+      </div>
     </div>
   </article>
 </template>

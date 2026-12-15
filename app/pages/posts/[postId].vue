@@ -83,7 +83,7 @@ function filterByTag(tag: string) {
 
 <template>
   <article class="flex flex-col gap-10 pt-8">
-    <header class="flex flex-col gap-6">
+    <header class="flex flex-col gap-6 border-b pb-8">
       <UButton
         to="/posts"
         label="所有收藏"
@@ -94,15 +94,9 @@ function filterByTag(tag: string) {
         class="w-fit px-0"
       />
 
-      <ThreadTags
-        :thread="thread"
-        clickable
-        @select="filterByTag"
-      />
-
       <div
         :data-item-id="thread.id"
-        :class="[itemClass(thread.post.url), 'max-w-3xl rounded-md']"
+        :class="[itemClass(thread.post.url), 'max-w-3xl rounded-md py-4']"
       >
         <PostQuote
           :text="thread.post.text"
@@ -111,10 +105,7 @@ function filterByTag(tag: string) {
       </div>
 
       <div
-        class="
-          flex flex-wrap items-center gap-x-4 gap-y-2 border-b-4 border-double
-          pb-4 text-sm
-        "
+        class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"
       >
         <UAvatar
           :src="authorAvatar"
@@ -138,6 +129,12 @@ function filterByTag(tag: string) {
           class="ml-auto"
         />
       </div>
+
+      <ThreadTags
+        :thread="thread"
+        clickable
+        @select="filterByTag"
+      />
     </header>
 
     <div
@@ -153,15 +150,18 @@ function filterByTag(tag: string) {
           lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:pr-1
         "
       >
-        <ThreadSummary :thread="thread" />
-        <KeyPointList
-          v-model="selectedKps"
-          :thread="thread"
-          :numbers="replyNumbers"
-          @jump="jumpTo"
-        />
+        <!-- AI 產出（摘要、重點）一塊淡底，使用者自己的標籤與筆記留在白底 -->
+        <div class="flex flex-col gap-6 rounded-xl bg-elevated p-5">
+          <ThreadSummary :thread="thread" />
+          <KeyPointList
+            v-model="selectedKps"
+            :thread="thread"
+            :numbers="replyNumbers"
+            @jump="jumpTo"
+          />
+        </div>
         <ClientOnly>
-          <div class="flex flex-col gap-8 border-t pt-8">
+          <div class="flex flex-col gap-8">
             <ThreadTagEditor :thread="thread" />
             <ThreadNote :thread="thread" />
           </div>
@@ -175,7 +175,7 @@ function filterByTag(tag: string) {
         "
       >
         <div class="flex flex-wrap items-center gap-3 border-b pb-2">
-          <h2 class="font-serif text-2xl font-bold text-highlighted">
+          <h2 class="text-xl font-semibold text-highlighted">
             回覆
           </h2>
           <span class="text-sm text-muted tabular-nums">

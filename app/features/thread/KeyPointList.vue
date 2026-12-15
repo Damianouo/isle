@@ -34,7 +34,7 @@ function toggle(tag: string) {
           first:pt-0
         "
       >
-        <span class="pt-1 font-serif text-sm font-bold text-muted tabular-nums">
+        <span class="pt-0.5 text-sm font-semibold text-muted tabular-nums">
           {{ String(i + 1).padStart(2, '0') }}
         </span>
         <div class="flex flex-col items-start gap-2">
@@ -64,7 +64,7 @@ function toggle(tag: string) {
               variant="link"
               color="neutral"
               size="xs"
-              class="hit-area px-1 font-serif font-bold tabular-nums"
+              class="hit-area px-1 font-semibold tabular-nums"
               @click="emit('jump', url)"
             />
           </div>

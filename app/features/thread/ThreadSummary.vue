@@ -18,7 +18,7 @@ defineProps<{ thread: Thread }>();
       />
       AI 摘要
     </h2>
-    <p class="font-serif text-xl font-bold text-highlighted">
+    <p class="text-lg font-semibold text-highlighted">
       {{ thread.title }}
     </p>
     <p class="text-sm/relaxed text-toned">

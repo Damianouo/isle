@@ -13,10 +13,7 @@ const related = useRelatedThreads(() => props.thread);
     class="flex flex-col gap-2"
   >
     <h2
-      class="
-        border-b-4 border-double pb-2 font-serif text-2xl font-bold
-        text-highlighted
-      "
+      class="border-b pb-2 text-xl font-semibold text-highlighted"
     >
       延伸閱讀
     </h2>
@@ -50,7 +47,7 @@ const related = useRelatedThreads(() => props.thread);
           <span class="text-xs text-muted">共同標籤：{{ sharedTags.join('、') }}</span>
           <span
             class="
-              font-serif text-lg font-bold text-highlighted decoration-primary
+              text-base font-semibold text-highlighted decoration-primary
               decoration-2 underline-offset-4
               group-hover:underline
             "

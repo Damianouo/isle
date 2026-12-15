@@ -94,8 +94,8 @@ function clearFilters() {
     <header class="flex flex-col gap-2">
       <h1
         class="
-          font-serif text-4xl font-bold text-highlighted
-          md:text-5xl
+          text-3xl font-semibold text-highlighted
+          md:text-4xl
         "
       >
         收藏的串
@@ -189,10 +189,7 @@ function clearFilters() {
 
     <div>
       <div
-        class="
-          flex items-center gap-3 border-b-4 border-double pb-2 text-sm
-          text-muted
-        "
+        class="flex items-center gap-3 border-b pb-2 text-sm text-muted"
       >
         <span class="tabular-nums">共 {{ sortedResults.length }} 串</span>
         <UButton
@@ -244,7 +241,7 @@ function clearFilters() {
           name="i-lucide-search-x"
           class="size-8"
         />
-        <p class="font-serif text-lg">
+        <p class="text-lg">
           沒有符合的貼文
         </p>
         <UButton

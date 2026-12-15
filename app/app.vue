@@ -153,10 +153,7 @@ const userItems = computed<DropdownMenuItem[][]>(() => [
         "
       >
         <div
-          class="
-            flex items-baseline gap-3 border-t-4 border-double py-6 text-sm
-            text-muted
-          "
+          class="flex items-baseline gap-3 border-t py-6 text-sm text-muted"
         >
           <span class="font-bold text-highlighted">Isle</span>
           <span class="ml-auto tabular-nums">© {{ new Date().getFullYear() }}</span>
