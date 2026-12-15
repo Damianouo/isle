@@ -2,65 +2,82 @@
 @import "@nuxt/ui";
 
 @theme static {
-  --color-ctp-50: #eff1f5;
-  --color-ctp-100: #e6e9ef;
-  --color-ctp-200: #dce0e8;
-  --color-ctp-300: #bcc0cc;
-  --color-ctp-400: #9ca0b0;
-  --color-ctp-500: #7c7f93;
-  --color-ctp-600: #6c6f85;
-  --color-ctp-700: #45475a;
-  --color-ctp-800: #313244;
-  --color-ctp-900: #1e1e2e;
-  --color-ctp-950: #11111b;
+  /* Airbnb Rausch，500 = #ff385c，600 = active */
+  --color-rausch-50: #fff1f3;
+  --color-rausch-100: #ffe0e6;
+  --color-rausch-200: #ffd1da;
+  --color-rausch-300: #ff9cb0;
+  --color-rausch-400: #ff6684;
+  --color-rausch-500: #ff385c;
+  --color-rausch-600: #e00b41;
+  --color-rausch-700: #bd0636;
+  --color-rausch-800: #9c0a33;
+  --color-rausch-900: #850d32;
+  --color-rausch-950: #4b0217;
 
-  /* Mauve */
-  --color-mauve-50: #f5efff;
-  --color-mauve-100: #eadcff;
-  --color-mauve-200: #dcc4ff;
-  --color-mauve-300: #cba6f7;
-  --color-mauve-400: #b98df0;
-  --color-mauve-500: #a56de2;
-  --color-mauve-600: #8839ef;
-  --color-mauve-700: #7629d0;
-  --color-mauve-800: #6024a8;
-  --color-mauve-900: #4d2183;
-  --color-mauve-950: #301150;
+  /* Airbnb 中性灰：surface-soft → hairline → muted → body → ink */
+  --color-ash-50: #f7f7f7;
+  --color-ash-100: #f2f2f2;
+  --color-ash-200: #ebebeb;
+  --color-ash-300: #dddddd;
+  --color-ash-400: #c1c1c1;
+  --color-ash-500: #929292;
+  --color-ash-600: #6a6a6a;
+  --color-ash-700: #3f3f3f;
+  --color-ash-800: #222222;
+  --color-ash-900: #181818;
+  --color-ash-950: #0f0f0f;
 
   --font-sans: "Noto Sans TC", sans-serif;
 
+  /* Airbnb 唯一的陰影層級：hover 卡片、搜尋列、下拉選單 */
+  --shadow-float: var(--ui-shadow-float);
 }
-
-
 
 :root {
-  /* Latte */
-  --ui-bg: #eff1f5;
-  --ui-bg-muted: #e6e9ef;
-  --ui-bg-elevated: #ffffff;
-  --ui-bg-accented: #dce0e8;
+  /* 按鈕 rounded-md = 8px、卡片 rounded-xl = 16px、rounded-3xl = 32px */
+  --ui-radius: 0.3333rem;
 
-  --ui-text: #4c4f69;
-  --ui-text-muted: #6c6f85;
-  --ui-text-dimmed: #8c8fa1;
-  --ui-text-highlighted: #3c3f58;
+  --ui-bg: #ffffff;
+  --ui-bg-muted: #f7f7f7;
+  --ui-bg-elevated: #f2f2f2;
+  --ui-bg-accented: #ebebeb;
 
-  --ui-border: #ccd0da;
+  --ui-text: #3f3f3f;
+  --ui-text-toned: #3f3f3f;
+  --ui-text-muted: #6a6a6a;
+  --ui-text-dimmed: #929292;
+  --ui-text-highlighted: #222222;
+
+  --ui-border: #dddddd;
+  --ui-border-muted: #ebebeb;
+  --ui-border-accented: #c1c1c1;
+
+  --ui-shadow-float:
+    rgb(0 0 0 / 0.02) 0 0 0 1px, rgb(0 0 0 / 0.04) 0 2px 6px 0,
+    rgb(0 0 0 / 0.1) 0 4px 8px 0;
 }
 
+/* Airbnb 沒有深色版：沿用灰階，主色改用較亮的 rausch-400 */
 .dark {
-  /* Mocha */
-  --ui-bg: #1e1e2e;
-  --ui-bg-muted: #181825;
-  --ui-bg-elevated: #313244;
-  --ui-bg-accented: #45475a;
+  --ui-bg: #121212;
+  --ui-bg-muted: #1a1a1a;
+  --ui-bg-elevated: #222222;
+  --ui-bg-accented: #2e2e2e;
 
-  --ui-text: #cdd6f4;
-  --ui-text-muted: #a6adc8;
-  --ui-text-dimmed: #7f849c;
-  --ui-text-highlighted: #f5e0dc;
+  --ui-text: #dddddd;
+  --ui-text-toned: #c1c1c1;
+  --ui-text-muted: #a3a3a3;
+  --ui-text-dimmed: #7a7a7a;
+  --ui-text-highlighted: #ffffff;
 
-  --ui-border: #45475a;
+  --ui-border: #2e2e2e;
+  --ui-border-muted: #262626;
+  --ui-border-accented: #3f3f3f;
+
+  --ui-shadow-float:
+    rgb(255 255 255 / 0.06) 0 0 0 1px, rgb(0 0 0 / 0.4) 0 2px 6px 0,
+    rgb(0 0 0 / 0.5) 0 4px 8px 0;
 }
 
 @layer base{
