@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>塊點設計系統 元件總覽</title>
+<style>
+/* ── 塊點設計系統 token（規格見 references/kuaidian.md） ── */
+:root{
+  --bg:#FFFCF6; --surface:#FFFFFF; --sunken:#FAF5EB; --ink:#16264A; --text:#2B2B2B; --muted:#5B6472; --line:#EFE8DA;
+  --primary:#2A56C6; --primary-text:#2F5FD0; --accent:#FFBE94; --accent-text:#A94F1D; --info:#E6F0FF;
+  --fill-blue:#4D86F7; --fill-mint:#8EE3C8; --lemon:#FFE17A;
+  --good:#1A7358; --good-bg:#DDF6EE; --bad:#C8453A; --bad-bg:#FFE4DF;
+  /* 身份色：企畫、文編、數編、授權組、印務 */
+  --c-plan:#A94F1D; --c-edit:#1A7358; --c-digi:#2A56C6; --c-auth:#6F58B8; --c-print:#5B6472;
+  --sh:0 8px 24px rgba(47,95,208,.08); --sh-lg:0 16px 40px rgba(47,95,208,.14);
+}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:clip}
+body{background:var(--bg);color:var(--text);font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC","PingFang TC",sans-serif;font-size:16px;line-height:1.6}
+.wrap{max-width:1120px;margin:0 auto;padding:32px 16px 64px}
+a{color:var(--primary-text)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--primary-text);outline-offset:2px}
+h2{font-size:19px;line-height:1.4;margin:32px 0 8px;color:var(--ink)}
+.eyebrow{margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--primary-text)}
+
+/* 頁首橫幅：亮藍滿版＋白字＋檸檬黃小標＋放大的半身角色，頭頂超出色底、下半身被色底裁掉 */
+.hero{display:flex;align-items:center;gap:24px;background:var(--primary);color:#fff;border-radius:20px;padding:28px 32px;margin-top:40px;box-shadow:var(--sh-lg)}
+.hero-txt{flex:1;min-width:0}
+.hero .eyebrow{color:var(--lemon)}
+.hero h1{font-size:30px;line-height:1.3;margin:0 0 6px}
+.hero h1 span{display:inline-block}
+.hero .sub{margin:0}
+.hero-art{flex:none;position:relative;align-self:stretch;width:280px;margin:-28px -8px -28px 0;clip-path:inset(-90px 0 0 0)}
+.hero-art img{position:absolute;left:50%;top:-56px;height:350px;width:auto;max-width:none;transform:translateX(-50%)}
+
+/* 提示框 */
+.callout{margin:16px 0 0;font-size:15px;background:var(--info);border-radius:12px;padding:16px 24px}
+.callout .kw{color:var(--primary-text);font-weight:700;margin-right:10px}
+.callout b{color:var(--ink)}
+
+/* 分頁 */
+.tabs{display:flex;gap:8px;margin:24px 0 16px;overflow-x:auto}
+.tabs button{border:1px solid var(--line);background:var(--surface);padding:8px 18px;min-height:44px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer;border-radius:12px;white-space:nowrap}
+.tabs button:hover{background:var(--sunken)}
+.tabs button.on{color:#fff;background:var(--ink);border-color:var(--ink)}
+
+/* 卡片與篩選膠囊 */
+.card{background:var(--surface);border-radius:20px;padding:24px;box-shadow:var(--sh)}
+.frow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0}
+.frow .lab{width:44px;flex:none;font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--primary-text)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 14px;cursor:pointer}
+.seg button:hover{background:var(--sunken)}
+.seg button.on{background:var(--accent);border-color:var(--accent);font-weight:700}
+.seg .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+
+/* 按鈕：一頁只有一顆主按鈕 */
+.btn{font:inherit;font-weight:700;font-size:16px;height:44px;padding:0 24px;border-radius:12px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent)}
+
+/* 數字卡 */
+.stats{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0}
+.stats .card{flex:1 1 240px;padding:16px 24px}
+.stats .v{font-size:19px;font-weight:700;color:var(--ink);line-height:1.4}
+.stats .v small{font-weight:400;font-size:13px;color:var(--muted);margin-left:8px}
+
+/* 事項卡：左邊色條用身份色 */
+.ev{display:grid;grid-template-columns:82px 1fr;gap:16px;background:var(--surface);border-radius:20px;padding:16px 24px 16px 20px;margin:12px 0;border-left:6px solid var(--line);box-shadow:var(--sh)}
+.ev .d{font-size:24px;font-weight:700;color:var(--ink);line-height:1.2;font-variant-numeric:tabular-nums}
+.ev .w{font-size:13px;color:var(--muted)}
+.ev .t{font-weight:700;font-size:17px;color:var(--ink)}
+.role{font-size:12px;color:#fff;border-radius:999px;padding:1px 10px;font-weight:700;margin-right:8px;vertical-align:2px}
+.chip{display:inline-block;font-size:13px;border-radius:6px;padding:1px 8px;background:var(--sunken);margin:8px 6px 0 0}
+.badge{display:inline-block;margin-top:6px;font-size:12px;border-radius:6px;padding:1px 6px;background:var(--sunken);color:var(--muted)}
+.badge.soon{background:var(--bad-bg);color:var(--bad);font-weight:700}
+.ms{margin:12px 0;padding:10px 24px;border-radius:12px;background:var(--info);color:var(--ink);font-size:14px}
+
+/* 判斷標籤：一定搭配符號與文字 */
+.tag{display:inline-block;font-size:13px;font-weight:700;color:#fff;border-radius:999px;padding:2px 12px;margin-right:8px}
+.tag.good{background:var(--good)}.tag.bad{background:var(--bad)}
+
+/* 表格 */
+.tblwrap{overflow-x:auto;background:var(--surface);border-radius:20px;box-shadow:var(--sh)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:10px 14px;text-align:left;vertical-align:top}
+tr>*:last-child{border-right:0}
+tbody tr:last-child td{border-bottom:0}
+thead th{background:var(--sunken);color:var(--ink)}
+td .dt{font-weight:700;color:var(--primary-text);font-variant-numeric:tabular-nums}
+
+/* 空狀態：放 2D 貼圖 */
+.empty{padding:32px 24px;text-align:center;color:var(--muted);background:var(--surface);border-radius:20px;box-shadow:var(--sh)}
+.empty img{display:block;width:120px;height:120px;object-fit:contain;margin:0 auto 8px}
+.foot{margin-top:28px;font-size:13px;color:var(--muted)}
+
+@media (max-width:600px){
+  .hero{padding:20px;gap:12px;margin-top:28px}
+  .hero h1{font-size:20px}
+  .hero-art{width:92px;margin:-20px -8px -20px 0;clip-path:inset(-90px -12px 0 -14px)}
+  .hero-art img{top:-26px;left:56%;height:172px}
+  .ev{grid-template-columns:62px 1fr;gap:10px;padding:14px 16px 14px 12px}
+  .frow .lab{width:100%}
+}
+@media print{
+  body{background:#fff}
+  .hero{background:none;color:var(--ink);padding:0;margin-top:0;box-shadow:none}
+  .hero .eyebrow{color:var(--primary-text)}
+  .hero-art,.tabs,.empty img{display:none!important}
+  .card,.ev,.tblwrap{box-shadow:none;border:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="hero">
+    <div class="hero-txt">
+      <p class="eyebrow">小標放這裡</p>
+      <h1><span>頁面標題一句話講完</span> <span>第二段可換行</span></h1>
+      <p class="sub">副標：用「你」跟讀者說話，一頁一個重點。</p>
+    </div>
+    <!-- 數位、平台、影音主題放點點；版面、設計、美編主題換成 kuaikuai-hello-cutout.webp。一頁最多一隻 -->
+    <div class="hero-art">
+      <img alt="點點，數位編輯角色" src="web/diandian-hello-cutout.webp">
+    </div>
+  </div>
+  <p class="callout"><span class="kw">提醒</span>提示框開頭放一個藍色粗體關鍵字，例如<b>重點</b>、<b>想一想</b>。</p>
+</header>
+
+<nav class="tabs">
+  <button class="on">分頁一</button><button>分頁二</button><button>分頁三</button>
+</nav>
+
+<div class="card">
+  <div class="frow"><span class="lab">身份</span><div class="seg">
+    <button class="on">全部</button>
+    <button><span class="dot" style="background:var(--c-plan)"></span>企畫</button>
+    <button><span class="dot" style="background:var(--c-edit)"></span>文編</button>
+    <button><span class="dot" style="background:var(--c-digi)"></span>數編</button>
+    <button><span class="dot" style="background:var(--c-auth)"></span>授權組</button>
+    <button><span class="dot" style="background:var(--c-print)"></span>印務</button>
+  </div></div>
+</div>
+
+<div class="stats">
+  <div class="card"><p class="eyebrow">下一個期限</p><div class="v">11/9（一）項目名稱<small>剩 38 天</small></div></div>
+  <div class="card"><p class="eyebrow">符合篩選的項目</p><div class="v">15 項<small>尚未到期 15 項</small></div></div>
+</div>
+
+<div class="ev" style="border-left-color:var(--c-digi)">
+  <div><div class="d">11/24</div><div class="w">週二</div><span class="badge soon">剩 7 天</span></div>
+  <div><div class="t"><span class="role" style="background:var(--c-digi)">數編</span>事項標題</div>
+    <span class="chip"><b>普高</b>　全科</span><span class="chip"><b>技高</b>　國英數</span></div>
+</div>
+<div class="ms"><b>1/21（四）</b>　里程碑提示列</div>
+
+<h2>按鈕與標籤</h2>
+<p><button class="btn primary">主按鈕</button> <button class="btn">次按鈕</button></p>
+<p><span class="tag good">✓ 較好</span><span class="tag bad">✕ 較差</span></p>
+
+<h2>表格</h2>
+<div class="tblwrap"><table>
+  <thead><tr><th>執行單位</th><th>執行內容</th><th>日期</th></tr></thead>
+  <tbody>
+    <tr><td>企畫</td><td>內容說明</td><td><span class="dt">11/9</span></td></tr>
+    <tr><td>數編</td><td>內容說明</td><td><span class="dt">11/24</span></td></tr>
+  </tbody>
+</table></div>
+
+<h2>空狀態</h2>
+<div class="empty"><img src="web/diandian-think.webp" alt="">這個組合沒有需要處理的項目</div>
+
+<p class="foot">要交付單一檔案時，執行 scripts/inline_images.py 把圖片轉成內嵌。</p>
+</div>
+</body>
+</html>

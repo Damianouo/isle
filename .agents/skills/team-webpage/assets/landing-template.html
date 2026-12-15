@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>〔頁面名稱〕</title>
+<style>
+/* ── 塊點設計系統 token（規格見 references/kuaidian.md） ── */
+:root{
+  --bg:#FFFCF6; --surface:#FFFFFF; --sunken:#FAF5EB; --ink:#16264A; --text:#2B2B2B; --muted:#5B6472; --line:#EFE8DA;
+  --primary:#2A56C6; --primary-text:#2F5FD0; --accent:#FFBE94; --accent-text:#A94F1D; --info:#E6F0FF;
+  --fill-blue:#4D86F7; --fill-mint:#8EE3C8; --lemon:#FFE17A;
+  --good:#1A7358; --good-bg:#DDF6EE; --bad:#C8453A; --bad-bg:#FFE4DF;
+  --sh:0 8px 24px rgba(47,95,208,.08); --sh-lg:0 16px 40px rgba(47,95,208,.14);
+  --on-primary:#FFFFFF; --font:"Microsoft JhengHei","微軟正黑體","Noto Sans TC","PingFang TC",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{margin:0;overflow-x:clip}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px;line-height:1.6}
+.wrap{max-width:1120px;margin:0 auto;padding:32px 48px 64px}
+a{color:var(--primary-text)}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--primary-text);outline-offset:2px}
+h2{font-size:19px;line-height:1.4;margin:0 0 8px;color:var(--ink)}
+h2 span,.hero h1 span{display:inline-block}
+p{margin:0 0 8px}
+.eyebrow{margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--primary-text)}
+section{margin-top:48px}
+.sec-title{font-size:24px;line-height:1.35;color:var(--ink);margin:0 0 16px;text-wrap:balance}
+
+/* 主按鈕：整頁只主推這一個行動，頁首與頁尾各一次，文字相同 */
+.btn{display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;min-height:48px;padding:0 28px;border-radius:12px;text-decoration:none;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+.btn.primary:hover{filter:brightness(.97)}
+
+/* ① 主視覺：亮藍滿版＋白字＋檸檬黃小標＋半身角色（頭頂超出色底） */
+.hero{display:flex;align-items:center;gap:24px;background:var(--primary);color:var(--on-primary);border-radius:20px;padding:40px 40px;margin-top:40px;box-shadow:var(--sh-lg)}
+.hero-txt{flex:1;min-width:0}
+.hero .eyebrow{color:var(--lemon)}
+.hero h1{font-size:36px;line-height:1.3;margin:0 0 10px}
+.hero .sub{font-size:18px;margin:0 0 24px}
+.hero-art{flex:none;position:relative;align-self:stretch;width:280px;margin:-40px -8px -40px 0;clip-path:inset(-90px 0 0 0)}
+.hero-art img{position:absolute;left:50%;top:-56px;height:380px;width:auto;max-width:none;transform:translateX(-50%)}
+
+/* 重點資訊列 */
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+.fact{background:var(--surface);border-radius:20px;padding:16px 24px;box-shadow:var(--sh)}
+.fact .v{font-size:19px;font-weight:700;color:var(--ink);line-height:1.4}
+
+/* ② 好處：三張卡 */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:var(--surface);border-radius:20px;padding:24px;box-shadow:var(--sh)}
+.card .num{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--ink);font-weight:700;margin-bottom:12px}
+.card p{margin:0;color:var(--text)}
+
+/* ③ 內容：左欄標籤、右欄說明 */
+.rows{background:var(--surface);border-radius:20px;box-shadow:var(--sh);overflow:hidden}
+.row{display:grid;grid-template-columns:140px 1fr;gap:16px;padding:16px 24px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .k{font-weight:700;color:var(--primary-text)}
+
+/* 佔位圖：沒有真實圖片時用色塊，不抓網路圖 */
+.ph{display:flex;align-items:center;justify-content:center;min-height:200px;border-radius:20px;background:var(--sunken);color:var(--muted);font-size:13px;border:1px dashed var(--line)}
+
+/* ④ 社會證明：只放查證過的內容，沒有就整段刪掉 */
+.quote{background:var(--info);border-radius:12px;padding:16px 24px;color:var(--ink)}
+.quote .who{display:block;margin-top:6px;font-size:13px;color:var(--muted)}
+
+/* 提示框 */
+.callout{background:var(--info);border-radius:12px;padding:16px 24px;font-size:15px}
+.callout .kw{color:var(--primary-text);font-weight:700;margin-right:10px}
+
+/* ⑤ 常見問題 */
+details{background:var(--surface);border-radius:12px;box-shadow:var(--sh);margin:8px 0;padding:0 24px}
+summary{cursor:pointer;font-weight:700;color:var(--ink);padding:14px 0;min-height:44px;list-style-position:outside}
+details p{padding:0 0 16px;margin:0}
+
+/* ⑥ 行動呼籲 */
+.cta{background:var(--sunken);border-radius:20px;padding:32px 24px;text-align:center}
+.cta .sec-title{margin-bottom:8px}
+.cta p{color:var(--muted);margin-bottom:20px}
+
+.foot{margin-top:32px;font-size:13px;color:var(--muted);text-align:center}
+
+@media (max-width:760px){
+  .wrap{padding:16px 16px 48px}
+  section{margin-top:32px}
+  .hero{padding:24px 20px;gap:12px;margin-top:28px}
+  .hero h1{font-size:22px}
+  .hero .sub{font-size:16px;margin-bottom:16px}
+  .hero-art{width:92px;margin:-24px -8px -24px 0;clip-path:inset(-90px -12px 0 -14px)}
+  .hero-art img{top:-26px;left:56%;height:190px}
+  .hero .btn{width:100%}
+  .facts,.grid3{grid-template-columns:1fr}
+  .row{grid-template-columns:1fr;gap:2px}
+  .sec-title{font-size:20px}
+  .cta .btn{width:100%}
+}
+@media print{
+  body{background:var(--surface)}
+  .hero{background:none;color:var(--ink);padding:0;margin-top:0;box-shadow:none}
+  .hero .eyebrow{color:var(--primary-text)}
+  .hero-art{display:none!important}
+  .card,.fact,.rows,details{box-shadow:none;border:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ① 主視覺：一句話講清楚是什麼＋主按鈕 -->
+<header class="hero">
+  <div class="hero-txt">
+    <p class="eyebrow">〔小標：活動類型或日期〕</p>
+    <!-- 主標題 3 秒看懂、講好處。照語意斷成兩段各包一個 span，手機換行才不會斷在詞中間 -->
+    <h1><span>〔主標題前半〕</span><span>〔主標題後半〕</span></h1>
+    <p class="sub">〔副標：一句話補充對象與亮點〕</p>
+    <a class="btn primary" href="#signup">〔主按鈕文字〕</a>
+  </div>
+  <!-- 一頁最多一隻角色。版面、設計、教學、一般活動用塊塊；數位、平台、影音、時程用點點（diandian-hello-cutout.webp）。
+       對外正式頁面不放角色時，把整個 .hero-art 刪掉。 -->
+  <div class="hero-art">
+    <img alt="塊塊，設計師角色" src="web/kuaikuai-hello-cutout.webp">
+  </div>
+</header>
+
+<div class="facts">
+  <div class="fact"><p class="eyebrow">時間</p><div class="v">〔日期與時段〕</div></div>
+  <div class="fact"><p class="eyebrow">地點</p><div class="v">〔地點〕</div></div>
+  <div class="fact"><p class="eyebrow">費用</p><div class="v">〔費用〕</div></div>
+</div>
+
+<!-- ② 好處：為什麼你需要它（講好處，不講功能） -->
+<section>
+  <p class="eyebrow">為什麼參加</p>
+  <h2 class="sec-title">〔好處區標題〕</h2>
+  <div class="grid3">
+    <div class="card"><span class="num">1</span><h2>〔好處一〕</h2><p>〔一兩句說明〕</p></div>
+    <div class="card"><span class="num">2</span><h2>〔好處二〕</h2><p>〔一兩句說明〕</p></div>
+    <div class="card"><span class="num">3</span><h2>〔好處三〕</h2><p>〔一兩句說明〕</p></div>
+  </div>
+</section>
+
+<!-- ③ 內容：具體有什麼 -->
+<section>
+  <p class="eyebrow">活動內容</p>
+  <h2 class="sec-title">〔內容區標題〕</h2>
+  <div class="rows">
+    <div class="row"><div class="k">〔項目〕</div><div>〔說明〕</div></div>
+    <div class="row"><div class="k">〔項目〕</div><div>〔說明〕</div></div>
+    <div class="row"><div class="k">〔項目〕</div><div>〔說明〕</div></div>
+  </div>
+</section>
+
+<!-- 需要圖片時用佔位，之後換成有授權的圖片 -->
+<section>
+  <div class="ph">〔圖片佔位：這裡之後放有授權的活動照片〕</div>
+</section>
+
+<!-- ④ 社會證明：只放查證過的見證、數據、合作對象；沒有就整段刪掉 -->
+<section>
+  <p class="eyebrow">他們怎麼說</p>
+  <div class="quote">〔查證過的回饋原文〕<span class="who">〔來源，已取得同意〕</span></div>
+</section>
+
+<!-- ⑤ 常見問題：消除疑慮 -->
+<section>
+  <p class="eyebrow">常見問題</p>
+  <h2 class="sec-title">報名前你可能想知道</h2>
+  <details><summary>〔問題一〕</summary><p>〔回答〕</p></details>
+  <details><summary>〔問題二〕</summary><p>〔回答〕</p></details>
+  <details><summary>〔問題三〕</summary><p>〔回答〕</p></details>
+</section>
+
+<!-- ⑥ 行動呼籲：最後再請他行動一次，按鈕文字與頁首相同 -->
+<section class="cta" id="signup">
+  <h2 class="sec-title">〔行動呼籲標題〕</h2>
+  <p>〔一句話：截止日、名額或聯絡方式〕</p>
+  <a class="btn primary" href="〔報名連結〕">〔主按鈕文字〕</a>
+</section>
+
+<p class="foot">〔主辦單位〕　〔聯絡方式〕</p>
+</div>
+</body>
+</html>
