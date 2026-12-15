@@ -48,7 +48,9 @@ const hitText = computed(() =>
         :text="thread.post.text"
         clamp
       />
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+      <div
+        class="flex flex-wrap items-center gap-x-4 gap-y-1 px-7.5 text-sm"
+      >
         <span class="font-semibold text-highlighted">@{{ thread.post.author }}</span>
         <PostStats
           :post="thread.post"
@@ -57,7 +59,9 @@ const hitText = computed(() =>
       </div>
     </div>
 
-    <div class="flex flex-col gap-1.5 rounded-xl bg-elevated p-4 text-sm">
+    <div
+      class="mt-auto flex flex-col gap-1.5 rounded-xl bg-elevated p-4 text-sm"
+    >
       <span class="flex items-center gap-1.5 text-xs text-muted">
         <UIcon
           name="i-lucide-sparkles"
@@ -79,43 +83,46 @@ const hitText = computed(() =>
       </p>
     </div>
 
-    <div class="mt-auto flex flex-col gap-3">
-      <ThreadTags
-        :thread="thread"
-        :selected="selectedTags"
-        clickable
-        class="relative z-10 w-fit"
-        @select="emit('selectTag', $event)"
-      />
-
-      <div
-        class="
-          flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-xs
-          text-muted
-        "
-      >
-        <span>收藏於 <DisplayTime :datetime="thread.saved_at" /></span>
-        <span
-          v-if="hasNote"
-          class="flex items-center gap-1"
+    <div class="flex flex-col gap-3">
+      <!-- 標籤與收藏資訊都是「我的資料」，同一列；標籤換行時收藏資訊對齊最後一行 -->
+      <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <ThreadTags
+          :thread="thread"
+          :selected="selectedTags"
+          clickable
+          class="relative z-10 w-fit"
+          @select="emit('selectTag', $event)"
+        />
+        <div
+          class="
+            ms-auto flex items-center gap-x-3 py-0.5 text-xs whitespace-nowrap
+            text-muted
+          "
         >
-          <UIcon
-            name="i-lucide-notebook-pen"
-            class="size-3.5"
-          />
-          有筆記
-        </span>
-        <span
-          v-if="hits.length"
-          class="flex items-center gap-1"
-        >
-          <UIcon
-            name="i-lucide-search"
-            class="size-3.5"
-          />
-          命中於：{{ hitText }}
-        </span>
+          <span>收藏於 <DisplayTime :datetime="thread.saved_at" /></span>
+          <span
+            v-if="hasNote"
+            class="flex items-center gap-1"
+          >
+            <UIcon
+              name="i-lucide-notebook-pen"
+              class="size-3.5"
+            />
+            有筆記
+          </span>
+        </div>
       </div>
+
+      <p
+        v-if="hits.length"
+        class="flex items-center justify-end gap-1 text-xs text-muted"
+      >
+        <UIcon
+          name="i-lucide-search"
+          class="size-3.5 shrink-0"
+        />
+        命中於：{{ hitText }}
+      </p>
     </div>
   </article>
 </template>

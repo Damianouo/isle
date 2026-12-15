@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { usePreferredReducedMotion } from '@vueuse/core';
-import { avatarImage } from '~/assets/images/avatars';
+import AuthorAvatar from '~/features/post/AuthorAvatar.vue';
 import DisplayTime from '~/features/post/DisplayTime.vue';
 import PostCard from '~/features/post/PostCard.vue';
 import PostQuote from '~/features/post/PostQuote.vue';
@@ -11,7 +11,6 @@ import { filterRepliesByTags, groupReplies, REPLY_SORTS, replySortOptions } from
 import ThreadNote from '~/features/thread/ThreadNote.vue';
 import ThreadSummary from '~/features/thread/ThreadSummary.vue';
 import ThreadTagEditor from '~/features/thread/ThreadTagEditor.vue';
-import ThreadTags from '~/features/thread/ThreadTags.vue';
 import { urlToId, useThreads } from '~/features/thread/useThreads';
 
 const route = useRoute();
@@ -21,19 +20,6 @@ const thread = getThread(String(route.params.postId));
 if (!thread) {
   throw createError({ statusCode: 404, statusMessage: 'Thread not found' });
 }
-
-// 回覆依發文時間編號，不隨排序改變，重點來源才能對得上
-const replyNumbers = new Map<string, string>([
-  [thread.post.url, '主文'],
-  ...[...thread.replies]
-    .sort((a, b) => Date.parse(a.published_at) - Date.parse(b.published_at))
-    .map((r, i): [string, string] => [r.url, String(i + 1).padStart(2, '0')]),
-]);
-
-// 真實資料沒有頭像，依作者名稱固定挑一張
-const avatars = Object.values(avatarImage);
-const authorHash = [...thread.post.author].reduce((acc, ch) => (acc * 31 + ch.charCodeAt(0)) >>> 0, 0);
-const authorAvatar = avatars[authorHash % avatars.length];
 
 const sort = useQueryEnum('sort', REPLY_SORTS, 'likes');
 const kpQuery = useQueryList('kp');
@@ -83,41 +69,28 @@ function filterByTag(tag: string) {
 
 <template>
   <article class="flex flex-col gap-10 pt-8">
-    <header class="flex flex-col gap-6 border-b pb-8">
-      <UButton
-        to="/posts"
-        label="所有收藏"
-        icon="i-lucide-arrow-left"
-        variant="link"
-        color="neutral"
-        size="sm"
-        class="w-fit px-0"
-      />
-
+    <!-- 桌機摘要放在原文右側，跟下方側欄同一欄；最後一列 1fr 吃掉摘要比左側高時的多餘高度 -->
+    <header
+      class="
+        grid gap-6 border-b pb-8
+        lg:grid-cols-12 lg:grid-rows-[auto_auto_auto_1fr] lg:gap-x-12
+      "
+    >
       <div
-        :data-item-id="thread.id"
-        :class="[itemClass(thread.post.url), 'max-w-3xl rounded-md py-4']"
+        class="
+          flex items-center justify-between gap-4
+          lg:col-span-12
+        "
       >
-        <PostQuote
-          :text="thread.post.text"
-          size="lg"
-        />
-      </div>
-
-      <div
-        class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"
-      >
-        <UAvatar
-          :src="authorAvatar"
+        <UButton
+          to="/posts"
+          label="所有收藏"
+          icon="i-lucide-arrow-left"
+          variant="link"
+          color="neutral"
           size="sm"
-          loading="lazy"
+          class="px-0"
         />
-        <span class="font-semibold text-highlighted">@{{ thread.post.author }}</span>
-        <DisplayTime
-          :datetime="thread.post.published_at"
-          class="text-muted"
-        />
-        <PostStats :post="thread.post" />
         <UButton
           :to="thread.post.url"
           target="_blank"
@@ -126,13 +99,51 @@ function filterByTag(tag: string) {
           variant="outline"
           color="neutral"
           size="sm"
-          class="ml-auto"
         />
       </div>
 
-      <ThreadTags
+      <div
+        :data-item-id="thread.id"
+        :class="[itemClass(thread.post.url), `
+          max-w-3xl rounded-md py-4
+          lg:col-span-8
+        `]"
+      >
+        <PostQuote
+          :text="thread.post.text"
+          size="lg"
+        />
+      </div>
+
+      <div
+        class="
+          flex flex-wrap items-center gap-x-4 gap-y-2 text-sm
+          lg:col-span-8
+        "
+      >
+        <AuthorAvatar
+          :author="thread.post.author"
+          aria-hidden="true"
+        />
+        <span class="font-semibold text-highlighted">@{{ thread.post.author }}</span>
+        <DisplayTime
+          :datetime="thread.post.published_at"
+          class="text-muted"
+        />
+        <PostStats :post="thread.post" />
+      </div>
+
+      <ThreadSummary
         :thread="thread"
-        clickable
+        class="
+          lg:col-span-4 lg:col-start-9 lg:row-span-3 lg:row-start-2
+          lg:self-start
+        "
+      />
+
+      <ThreadTagEditor
+        :thread="thread"
+        class="lg:col-span-8 lg:self-start"
         @select="filterByTag"
       />
     </header>
@@ -143,29 +154,33 @@ function filterByTag(tag: string) {
         lg:grid-cols-12 lg:gap-12
       "
     >
+      <!-- 手機版拆開：重點在回覆前、筆記在回覆後；桌機合成 sticky 側欄 -->
       <aside
         class="
-          flex flex-col gap-8 self-start
-          lg:sticky lg:top-24 lg:order-last lg:col-span-4
-          lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:pr-1
+          contents
+          lg:sticky lg:top-24 lg:order-last lg:col-span-4 lg:flex
+          lg:max-h-[calc(100vh-7rem)] lg:flex-col lg:gap-8 lg:self-start
+          lg:overflow-y-auto lg:pr-1
         "
       >
-        <!-- AI 產出（摘要、重點）一塊淡底，使用者自己的標籤與筆記留在白底 -->
-        <div class="flex flex-col gap-6 rounded-xl bg-elevated p-5">
-          <ThreadSummary :thread="thread" />
+        <div class="rounded-xl bg-elevated p-5">
           <KeyPointList
             v-model="selectedKps"
             :thread="thread"
-            :numbers="replyNumbers"
             @jump="jumpTo"
           />
         </div>
-        <ClientOnly>
-          <div class="flex flex-col gap-8">
-            <ThreadTagEditor :thread="thread" />
+        <!-- 底部留白讓筆記能捲到畫面中段，不必貼著視窗底部寫 -->
+        <div
+          class="
+            max-lg:order-last
+            lg:pb-[40vh]
+          "
+        >
+          <ClientOnly>
             <ThreadNote :thread="thread" />
-          </div>
-        </ClientOnly>
+          </ClientOnly>
+        </div>
       </aside>
 
       <section
@@ -224,7 +239,6 @@ function filterByTag(tag: string) {
           >
             <PostCard
               :post="reply"
-              :number="replyNumbers.get(reply.url) ?? ''"
               :is-author="reply.author === thread.post.author"
             />
           </div>

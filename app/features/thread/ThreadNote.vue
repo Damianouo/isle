@@ -29,6 +29,10 @@ function onInput(value: string) {
   debouncedSave();
 }
 
+// 沒有筆記時只露按鈕；清空後失焦就收回
+const editing = ref(false);
+const showEditor = computed(() => editing.value || !!draft.value);
+
 // 離開頁面時 debounce 可能還沒觸發
 onBeforeUnmount(() => {
   if (status.value === 'pending') save();
@@ -55,14 +59,27 @@ onBeforeUnmount(() => {
         </template>
       </span>
     </div>
+    <UButton
+      v-if="!showEditor"
+      label="寫筆記"
+      icon="i-lucide-pencil-line"
+      variant="outline"
+      color="neutral"
+      size="sm"
+      class="w-fit"
+      @click="editing = true"
+    />
     <UTextarea
+      v-else
       :model-value="draft"
+      :autofocus="editing && !draft"
       placeholder="寫下你的想法…"
       aria-label="筆記"
       autoresize
       :rows="3"
       class="w-full"
       @update:model-value="onInput(String($event ?? ''))"
+      @blur="editing = false"
     />
   </section>
 </template>

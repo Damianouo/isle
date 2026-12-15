@@ -22,8 +22,6 @@ watch(query, (value) => {
   if (value !== searchInput.value) searchInput.value = value;
 });
 
-const replyCount = threads.reduce((sum, t) => sum + t.replies.length, 0);
-
 // 依出現次數排序；已選但目前不存在的 tag 也保留，才能取消
 const tagRail = computed(() => {
   const counts = new Map<string, number>();
@@ -91,7 +89,7 @@ function clearFilters() {
 
 <template>
   <section class="flex flex-col gap-8 pt-10">
-    <header class="flex flex-col gap-2">
+    <header>
       <h1
         class="
           text-3xl font-semibold text-highlighted
@@ -100,11 +98,6 @@ function clearFilters() {
       >
         收藏的串
       </h1>
-      <p class="flex gap-4 text-sm text-muted tabular-nums">
-        <span>{{ threads.length }} 串收藏</span>
-        <span>{{ tagRail.length }} 個標籤</span>
-        <span>{{ replyCount }} 則回覆</span>
-      </p>
     </header>
 
     <div class="flex flex-col gap-4">
@@ -189,18 +182,30 @@ function clearFilters() {
 
     <div>
       <div
-        class="flex items-center gap-3 border-b pb-2 text-sm text-muted"
+        class="
+          flex flex-wrap items-center gap-x-3 gap-y-1 border-b pb-2 text-sm
+          text-muted
+        "
       >
-        <span class="tabular-nums">共 {{ sortedResults.length }} 串</span>
-        <UButton
+        <span class="whitespace-nowrap tabular-nums">
+          <template v-if="hasFilter">符合 {{ sortedResults.length }} 串（共 {{ threads.length }} 串）</template>
+          <template v-else>共 {{ threads.length }} 串</template>
+        </span>
+        <!-- 小螢幕放不下一列，清除鈕獨佔一行排到計數上方 -->
+        <div
           v-if="hasFilter"
-          label="清除篩選"
-          icon="i-lucide-x"
-          variant="ghost"
-          color="neutral"
-          size="sm"
-          @click="clearFilters"
-        />
+          class="max-sm:order-first max-sm:basis-full"
+        >
+          <UButton
+            label="清除篩選"
+            icon="i-lucide-x"
+            variant="ghost"
+            color="neutral"
+            size="sm"
+            class="max-sm:-ms-2.5"
+            @click="clearFilters"
+          />
+        </div>
         <USelect
           v-model="sort"
           :items="threadSortOptions"

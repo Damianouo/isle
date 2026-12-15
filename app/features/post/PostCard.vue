@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import type { ThreadItem } from '~/types/thread';
+import AuthorAvatar from './AuthorAvatar.vue';
 import DisplayTime from './DisplayTime.vue';
 import PostStats from './PostStats.vue';
 
 withDefaults(defineProps<{
   post: ThreadItem;
-  number: string;
   isAuthor?: boolean;
 }>(), {
   isAuthor: false,
@@ -13,15 +13,12 @@ withDefaults(defineProps<{
 </script>
 
 <template>
-  <section class="grid grid-cols-[2.5rem_1fr] gap-x-3 py-5">
-    <span
-      :class="[
-        'text-sm font-semibold tabular-nums',
-        isAuthor ? 'text-primary' : 'text-muted',
-      ]"
-    >
-      {{ number }}
-    </span>
+  <section class="grid grid-cols-[2rem_1fr] gap-x-3 py-5">
+    <!-- 名稱就在旁邊，頭像只是視覺辨識，對輔助技術隱藏 -->
+    <AuthorAvatar
+      :author="post.author"
+      aria-hidden="true"
+    />
 
     <div class="flex min-w-0 flex-col gap-1.5">
       <div class="flex items-center gap-3 text-sm">
