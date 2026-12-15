@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import type { Thread } from '~/types/thread';
 
-const props = defineProps<{ thread: Thread }>();
+const props = defineProps<{
+  thread: Thread;
+  // url → 回覆編號，來源以註腳編號顯示
+  numbers: Map<string, string>;
+}>();
 const selected = defineModel<string[]>({ required: true });
 const emit = defineEmits<{ jump: [url: string] }>();
 
@@ -18,42 +22,54 @@ function toggle(tag: string) {
 
 <template>
   <section class="flex flex-col gap-3">
-    <h2 class="text-lg font-bold text-highlighted">
+    <h2 class="text-xs font-semibold tracking-[0.2em] text-muted">
       重點
     </h2>
-    <ul class="flex flex-col gap-4">
+    <ol class="flex flex-col divide-y">
       <li
-        v-for="kp in thread.key_points"
+        v-for="(kp, i) in thread.key_points"
         :key="kp.tag"
-        class="flex flex-col gap-2"
+        class="
+          grid grid-cols-[2rem_1fr] gap-x-2 py-4
+          first:pt-0
+        "
       >
-        <div>
+        <span class="pt-1 font-serif text-sm font-bold text-dimmed tabular-nums">
+          {{ String(i + 1).padStart(2, '0') }}
+        </span>
+        <div class="flex flex-col items-start gap-2">
           <UButton
             :label="kp.tag"
-            :variant="selected.includes(kp.tag) ? 'solid' : 'soft'"
+            :color="selected.includes(kp.tag) ? 'primary' : 'neutral'"
+            :variant="selected.includes(kp.tag) ? 'solid' : 'outline'"
             :aria-pressed="selected.includes(kp.tag)"
-            size="sm"
-            :trailing-icon="selected.includes(kp.tag) ? 'i-lucide-filter-x' : 'i-lucide-filter'"
+            :trailing-icon="selected.includes(kp.tag) ? 'i-lucide-x' : 'i-lucide-filter'"
+            size="xs"
+            class="rounded-full"
             @click="toggle(kp.tag)"
           />
-        </div>
-        <p class="text-toned">
-          {{ kp.content }}
-        </p>
-        <div class="flex flex-wrap items-center gap-1 text-sm text-muted">
-          <span>{{ kp.source_urls.length }} 則來源：</span>
-          <UButton
-            v-for="url in kp.source_urls"
-            :key="url"
-            :label="`@${itemsByUrl.get(url)?.author ?? '未知'}`"
-            variant="link"
-            color="neutral"
-            size="xs"
-            class="px-1"
-            @click="emit('jump', url)"
-          />
+          <p class="text-sm/relaxed text-toned">
+            {{ kp.content }}
+          </p>
+          <div class="flex flex-wrap items-center gap-x-1 text-xs text-muted">
+            <UIcon
+              name="i-lucide-corner-down-right"
+              class="size-3.5"
+            />
+            <UButton
+              v-for="url in kp.source_urls"
+              :key="url"
+              :label="numbers.get(url) ?? '?'"
+              :title="`@${itemsByUrl.get(url)?.author ?? '未知'}`"
+              variant="link"
+              color="neutral"
+              size="xs"
+              class="px-1 font-serif font-bold tabular-nums"
+              @click="emit('jump', url)"
+            />
+          </div>
         </div>
       </li>
-    </ul>
+    </ol>
   </section>
 </template>

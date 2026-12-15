@@ -10,34 +10,50 @@ const related = useRelatedThreads(() => props.thread);
 <template>
   <section
     v-if="related.length"
-    class="flex flex-col gap-3"
+    class="flex flex-col gap-2"
   >
-    <h2 class="text-lg font-bold text-highlighted">
-      相關討論
+    <h2
+      class="
+        border-b-4 border-double pb-2 font-serif text-2xl font-bold
+        text-highlighted
+      "
+    >
+      延伸閱讀
     </h2>
-    <ul class="flex flex-col gap-2">
+    <ul
+      class="
+        grid divide-y
+        md:grid-cols-3 md:divide-x md:divide-y-0
+      "
+    >
       <li
         v-for="{ thread: other, sharedTags } in related"
         :key="other.id"
+        class="
+          py-5
+          md:px-6
+          md:first:pl-0
+          md:last:pr-0
+        "
       >
         <NuxtLink
           :to="`/posts/${other.id}`"
           class="
-            flex flex-col gap-2 rounded-xl border p-3 transition-colors
-            hover:bg-elevated
+            group flex flex-col gap-2 rounded-md outline-primary/25
+            focus-visible:outline-3
           "
         >
-          <span class="font-bold text-highlighted">{{ other.title }}</span>
-          <div class="flex flex-wrap gap-1">
-            <UBadge
-              v-for="tag in sharedTags"
-              :key="tag"
-              :label="tag"
-              variant="soft"
-              color="neutral"
-              size="sm"
-            />
-          </div>
+          <span class="text-xs text-muted">共同標籤：{{ sharedTags.join('、') }}</span>
+          <span
+            class="
+              font-serif text-lg font-bold text-highlighted decoration-primary
+              decoration-2 underline-offset-4
+              group-hover:underline
+            "
+          >
+            {{ other.title }}
+          </span>
+          <span class="line-clamp-3 text-sm text-muted">{{ other.post.text }}</span>
         </NuxtLink>
       </li>
     </ul>

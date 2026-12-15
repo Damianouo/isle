@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import PostCard from '~/features/post/PostCard.vue';
+import DisplayTime from '~/features/post/DisplayTime.vue';
+import PostQuote from '~/features/post/PostQuote.vue';
+import PostStats from '~/features/post/PostStats.vue';
 import type { Thread } from '~/types/thread';
 import ThreadTags from './ThreadTags.vue';
 import { searchHitLabels, type SearchHit } from './useThreadSearch';
@@ -7,6 +9,7 @@ import { useUserThreadData } from './useUserThreadData';
 
 const props = withDefaults(defineProps<{
   thread: Thread;
+  index: number;
   hits?: SearchHit[];
   replyHitCount?: number;
   selectedTags?: string[];
@@ -17,8 +20,6 @@ const props = withDefaults(defineProps<{
 });
 
 const emit = defineEmits<{ selectTag: [tag: string] }>();
-
-const summaryExpanded = ref(false);
 
 const { getEntry } = useUserThreadData();
 const hasNote = computed(() => !!getEntry(props.thread.url).note.trim());
@@ -32,65 +33,73 @@ const hitText = computed(() =>
 
 <template>
   <!-- stretched link：整張卡可點，內部互動元素以 relative z-10 浮在連結之上 -->
-  <article class="relative">
+  <article class="group relative flex flex-col gap-5 py-8">
     <NuxtLink
       :to="`/posts/${thread.id}`"
       :aria-label="thread.title"
-      class="absolute inset-0"
+      class="
+        absolute inset-0 rounded-md outline-primary/25
+        focus-visible:outline-3
+      "
     />
 
-    <PostCard :post="thread.post" />
+    <div class="flex items-baseline gap-3 text-xs text-muted">
+      <span class="font-serif text-sm font-bold text-highlighted tabular-nums">
+        No.{{ String(index).padStart(2, '0') }}
+      </span>
+      <span>收藏於 <DisplayTime :datetime="thread.saved_at" /></span>
+      <UIcon
+        v-if="hasNote"
+        name="i-lucide-notebook-pen"
+        class="ml-auto size-4 self-center"
+        aria-label="有筆記"
+      />
+    </div>
 
-    <div
-      class="
-        flex flex-col gap-3 px-4 pb-4
-        md:px-6
-      "
-    >
-      <div class="rounded-xl bg-muted p-3 text-sm text-muted">
-        <div class="mb-1 flex items-center gap-1">
-          <UIcon
-            name="i-lucide-sparkles"
-            class="size-4"
-          />
-          <span class="font-bold">{{ thread.title }}</span>
-        </div>
-        <p :class="!summaryExpanded && 'line-clamp-2'">
-          {{ thread.summary }}
-        </p>
-        <UButton
-          :label="summaryExpanded ? '收合' : '展開'"
-          variant="link"
-          color="neutral"
-          size="xs"
-          class="relative z-10 px-0"
-          @click.stop.prevent="summaryExpanded = !summaryExpanded"
+    <PostQuote
+      :text="thread.post.text"
+      clamp
+    />
+
+    <div class="flex flex-col gap-1 text-sm">
+      <p
+        class="
+          font-bold text-highlighted decoration-primary decoration-2
+          underline-offset-4
+          group-hover:underline
+        "
+      >
+        {{ thread.title }}
+      </p>
+      <p class="line-clamp-2 text-muted">
+        {{ thread.summary }}
+      </p>
+    </div>
+
+    <div class="mt-auto flex flex-col gap-3">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+        <span class="font-semibold">@{{ thread.post.author }}</span>
+        <PostStats
+          :post="thread.post"
+          :stats="['like_count', 'reply_count']"
         />
       </div>
 
-      <div class="flex items-start gap-2">
-        <ThreadTags
-          :thread="thread"
-          :selected="selectedTags"
-          clickable
-          class="relative z-10 w-fit"
-          @select="emit('selectTag', $event)"
-        />
-        <UIcon
-          v-if="hasNote"
-          name="i-lucide-notebook-pen"
-          class="ml-auto size-5 shrink-0 text-muted"
-          aria-label="有筆記"
-        />
-      </div>
+      <ThreadTags
+        :thread="thread"
+        :selected="selectedTags"
+        clickable
+        class="relative z-10 w-fit"
+        @select="emit('selectTag', $event)"
+      />
 
       <p
         v-if="hits.length"
-        class="text-sm text-muted"
+        class="text-xs text-muted"
       >
         <UIcon
           name="i-lucide-search"
-          class="size-3.5 align-middle"
+          class="size-3 align-middle"
         />
         命中於：{{ hitText }}
       </p>

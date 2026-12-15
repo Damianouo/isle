@@ -1,11 +1,16 @@
 <script setup lang="ts">
+import { avatarImage } from '~/assets/images/avatars';
+import DisplayTime from '~/features/post/DisplayTime.vue';
 import PostCard from '~/features/post/PostCard.vue';
+import PostQuote from '~/features/post/PostQuote.vue';
+import PostStats from '~/features/post/PostStats.vue';
 import KeyPointList from '~/features/thread/KeyPointList.vue';
 import RelatedThreads from '~/features/thread/RelatedThreads.vue';
 import { filterRepliesByTags, groupReplies, REPLY_SORTS, replySortOptions } from '~/features/thread/replySort';
 import ThreadNote from '~/features/thread/ThreadNote.vue';
 import ThreadSummary from '~/features/thread/ThreadSummary.vue';
 import ThreadTagEditor from '~/features/thread/ThreadTagEditor.vue';
+import ThreadTags from '~/features/thread/ThreadTags.vue';
 import { urlToId, useThreads } from '~/features/thread/useThreads';
 
 const route = useRoute();
@@ -15,6 +20,19 @@ const thread = getThread(String(route.params.postId));
 if (!thread) {
   throw createError({ statusCode: 404, statusMessage: 'Thread not found' });
 }
+
+// 回覆依發文時間編號，不隨排序改變，重點來源才能對得上
+const replyNumbers = new Map<string, string>([
+  [thread.post.url, '主文'],
+  ...[...thread.replies]
+    .sort((a, b) => Date.parse(a.published_at) - Date.parse(b.published_at))
+    .map((r, i): [string, string] => [r.url, String(i + 1).padStart(2, '0')]),
+]);
+
+// 真實資料沒有頭像，依作者名稱固定挑一張
+const avatars = Object.values(avatarImage);
+const authorHash = [...thread.post.author].reduce((acc, ch) => (acc * 31 + ch.charCodeAt(0)) >>> 0, 0);
+const authorAvatar = avatars[authorHash % avatars.length];
 
 const sort = useQueryEnum('sort', REPLY_SORTS, 'likes');
 const kpQuery = useQueryList('kp');
@@ -55,101 +73,130 @@ const itemClass = (url: string) => [
   'transition-colors duration-500',
   highlightedUrl.value === url && 'bg-primary/10',
 ];
+
+function filterByTag(tag: string) {
+  router.push({ path: '/posts', query: { tags: tag } });
+}
 </script>
 
 <template>
-  <section
-    class="
-      w-full justify-self-center
-      md:max-w-160
-    "
-  >
-    <h1
-      class="
-        hidden px-4 text-3xl font-bold
-        md:mb-4 md:block md:px-6
-      "
-    >
-      Posts
-    </h1>
+  <article class="flex flex-col gap-10 pt-8">
+    <header class="flex flex-col gap-6">
+      <UButton
+        to="/posts"
+        label="所有收藏"
+        icon="i-lucide-arrow-left"
+        variant="link"
+        color="neutral"
+        size="sm"
+        class="w-fit px-0"
+      />
 
-    <div class="flex flex-col gap-6">
+      <ThreadTags
+        :thread="thread"
+        clickable
+        @select="filterByTag"
+      />
+
       <div
-        class="
-          overflow-hidden rounded-3xl
-          md:border md:py-2
-        "
+        :data-item-id="thread.id"
+        :class="[itemClass(thread.post.url), 'max-w-3xl rounded-md']"
       >
-        <div
-          :data-item-id="thread.id"
-          :class="itemClass(thread.post.url)"
-        >
-          <PostCard :post="thread.post" />
-        </div>
+        <PostQuote
+          :text="thread.post.text"
+          size="lg"
+        />
       </div>
 
-      <ThreadSummary
-        :thread="thread"
-        class="
-          px-4
-          md:px-6
-        "
-      />
-
-      <ClientOnly>
-        <div
-          class="
-            flex flex-col gap-6 px-4
-            md:px-6
-          "
-        >
-          <ThreadTagEditor :thread="thread" />
-          <ThreadNote :thread="thread" />
-        </div>
-      </ClientOnly>
-
-      <KeyPointList
-        v-model="selectedKps"
-        :thread="thread"
-        class="
-          px-4
-          md:px-6
-        "
-        @jump="jumpTo"
-      />
-
       <div
         class="
-          flex flex-wrap items-center gap-3 px-4
-          md:px-6
+          flex flex-wrap items-center gap-x-4 gap-y-2 border-b-4 border-double
+          pb-4 text-sm
         "
       >
-        <span class="text-sm text-muted">
-          顯示 {{ filteredReplies.length }} / {{ thread.replies.length }} 則回覆
-        </span>
+        <UAvatar
+          :src="authorAvatar"
+          size="sm"
+          loading="lazy"
+        />
+        <span class="font-semibold text-highlighted">@{{ thread.post.author }}</span>
+        <DisplayTime
+          :datetime="thread.post.published_at"
+          class="text-muted"
+        />
+        <PostStats :post="thread.post" />
         <UButton
-          v-if="selectedKps.length"
-          label="清除重點篩選"
-          icon="i-lucide-x"
-          variant="ghost"
+          :to="thread.post.url"
+          target="_blank"
+          label="在 Threads 開啟"
+          trailing-icon="i-lucide-arrow-up-right"
+          variant="outline"
           color="neutral"
           size="sm"
-          @click="selectedKps = []"
-        />
-        <USelect
-          v-model="sort"
-          :items="replySortOptions"
-          class="ml-auto w-36"
-          aria-label="回覆排序"
+          class="ml-auto rounded-full"
         />
       </div>
+    </header>
 
-      <div
+    <div
+      class="
+        grid gap-10
+        lg:grid-cols-12 lg:gap-12
+      "
+    >
+      <aside
         class="
-          overflow-hidden rounded-3xl
-          md:border md:py-2
+          flex flex-col gap-8 self-start
+          lg:sticky lg:top-24 lg:order-last lg:col-span-4
+          lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:pr-1
         "
       >
+        <ThreadSummary :thread="thread" />
+        <KeyPointList
+          v-model="selectedKps"
+          :thread="thread"
+          :numbers="replyNumbers"
+          @jump="jumpTo"
+        />
+        <ClientOnly>
+          <div class="flex flex-col gap-8 border-t pt-8">
+            <ThreadTagEditor :thread="thread" />
+            <ThreadNote :thread="thread" />
+          </div>
+        </ClientOnly>
+      </aside>
+
+      <section
+        class="
+          flex flex-col
+          lg:col-span-8
+        "
+      >
+        <div class="flex flex-wrap items-center gap-3 border-b pb-2">
+          <h2 class="font-serif text-2xl font-bold text-highlighted">
+            回覆
+          </h2>
+          <span class="text-sm text-muted tabular-nums">
+            {{ filteredReplies.length }} / {{ thread.replies.length }}
+          </span>
+          <UButton
+            v-if="selectedKps.length"
+            label="清除重點篩選"
+            icon="i-lucide-x"
+            variant="ghost"
+            color="neutral"
+            size="sm"
+            @click="selectedKps = []"
+          />
+          <USelect
+            v-model="sort"
+            :items="replySortOptions"
+            variant="ghost"
+            class="ml-auto w-36"
+            aria-label="回覆排序"
+          />
+        </div>
+
         <template
           v-for="group in groups"
           :key="group.tag ?? '__others'"
@@ -157,26 +204,25 @@ const itemClass = (url: string) => [
           <h3
             v-if="sort === 'grouped'"
             class="
-              px-4 pt-4 pb-1 font-bold text-highlighted
-              not-first:border-t
-              md:px-6
+              mt-6 border-b pb-2 text-xs font-semibold tracking-[0.2em]
+              text-muted
             "
           >
             {{ group.tag ?? '其他' }}
-            <span class="ml-1 text-sm font-normal text-muted">{{ group.replies.length }}</span>
+            <span class="ml-1 tabular-nums">{{ group.replies.length }}</span>
           </h3>
           <div
-            v-for="(reply, index) in group.replies"
+            v-for="reply in group.replies"
             :key="reply.url"
             :data-item-id="urlToId(reply.url)"
-            :class="[
-              itemClass(reply.url),
-              (sort !== 'grouped' || index > 0) && 'not-first:border-t',
-            ]"
+            :class="[itemClass(reply.url), `
+              -mx-3 rounded-md px-3
+              not-last:border-b
+            `]"
           >
             <PostCard
               :post="reply"
-              variant="reply"
+              :number="replyNumbers.get(reply.url) ?? ''"
               :is-author="reply.author === thread.post.author"
             />
           </div>
@@ -184,19 +230,13 @@ const itemClass = (url: string) => [
 
         <p
           v-if="!filteredReplies.length"
-          class="p-6 text-center text-muted"
+          class="py-10 text-center text-muted"
         >
           沒有符合的回覆
         </p>
-      </div>
-
-      <RelatedThreads
-        :thread="thread"
-        class="
-          px-4
-          md:px-6
-        "
-      />
+      </section>
     </div>
-  </section>
+
+    <RelatedThreads :thread="thread" />
+  </article>
 </template>

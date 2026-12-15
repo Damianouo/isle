@@ -29,6 +29,8 @@
   --color-ash-950: #0f0f0f;
 
   --font-sans: "Noto Sans TC", sans-serif;
+  /* 雜誌感：原文引言、標題、編號用明體 */
+  --font-serif: "Noto Serif TC", serif;
 
   /* Airbnb 唯一的陰影層級：hover 卡片、搜尋列、下拉選單 */
   --shadow-float: var(--ui-shadow-float);

@@ -57,6 +57,11 @@ export default defineNuxtConfig({
         provider: 'google',
         weights: ['400 700'],
       },
+      {
+        name: 'Noto Serif TC',
+        provider: 'google',
+        weights: ['400 700'],
+      },
     ],
   },
 });

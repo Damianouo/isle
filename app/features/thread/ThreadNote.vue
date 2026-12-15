@@ -38,7 +38,7 @@ onBeforeUnmount(() => {
 <template>
   <section class="flex flex-col gap-2">
     <div class="flex items-center justify-between">
-      <h2 class="text-lg font-bold text-highlighted">
+      <h2 class="text-xs font-semibold tracking-[0.2em] text-muted">
         筆記
       </h2>
       <span

@@ -41,7 +41,7 @@ function add(tag: string | null | undefined) {
 
 <template>
   <section class="flex flex-col gap-3">
-    <h2 class="text-lg font-bold text-highlighted">
+    <h2 class="text-xs font-semibold tracking-[0.2em] text-muted">
       標籤
     </h2>
 
@@ -52,6 +52,7 @@ function add(tag: string | null | undefined) {
         :label="tag"
         variant="outline"
         color="neutral"
+        class="rounded-full"
       >
         <template #trailing>
           <UButton
@@ -71,6 +72,7 @@ function add(tag: string | null | undefined) {
         :label="tag"
         variant="solid"
         color="neutral"
+        class="rounded-full"
       >
         <template #trailing>
           <UButton
