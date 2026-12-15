@@ -31,6 +31,12 @@ onMounted(() => {
   fullDateTime.value = publishedAt.value.toLocaleString('zh-TW', { dateStyle: 'long', timeStyle: 'short' });
 });
 
+// 1000 以上顯示成 1.2K；無條件捨去，避免 999,950 這類被進位成 1000K
+function formatCount(n: number) {
+  if (n < 1000) return String(n);
+  return `${Math.floor(n / 100) / 10}K`;
+}
+
 const statIcons = { like_count: 'i-lucide-heart', reply_count: 'i-lucide-message-circle', repost_count: 'i-lucide-refresh-ccw', share_count: 'i-lucide-send-horizontal' };
 </script>
 
@@ -93,7 +99,7 @@ const statIcons = { like_count: 'i-lucide-heart', reply_count: 'i-lucide-message
             :name="value"
             class="size-4"
           />
-          <span>{{ post[key] }}</span>
+          <span>{{ formatCount(post[key]) }}</span>
         </span>
       </div>
     </div>
